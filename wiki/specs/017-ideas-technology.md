@@ -1,9 +1,9 @@
 # Spec 017 — Ideas and technology diffusion (stage 3 remainder)
 
-Status: **draft — second attack pending** · Author: orchestration session 2026-11-30 · Baseline: git tag `spec-016-clean`
+Status: **attacked (round 2) — dispatch ready** · Author: orchestration session 2026-11-30 · Baseline: git tag `spec-016-clean`
 Related: ADR-005 (framework), ADR-006 §2/§3/§5 (world state, tick, ideas as data), spec 013 (engine core, CLEAN), spec 014 (interests/cabinets, CLEAN), spec 015 (relations/diplomacy/war, CLEAN), spec 016 (trade; pre-pins the interfaces 017 consumes, §8).
 Scope: ADR-006 stage 3, **ideas and technology half**. Per-interest idea presence, social prevalence, relative state ideology, four spread routes, suppression, adoption effects, the national question, eight technologies with condition gates and capped effects, save v7. Headless `src/engine/` only. Git baseline and commit protocol.
-**Out of scope:** player actions and UI (018), territorial transfer, secession, regime transitions, any ownership change, any trade mechanic change (016 owns it). No date scripting: no year term appears in any gate.
+**Out of scope:** player actions and UI (018), territorial transfer, secession, regime transitions, any ownership change, any trade mechanic change (016 owns it). No date scripting: no year term appears in any gate. **ADR-006 §3 amendment at phase close:** technology diffusion lives in the world step; the material step reads the previous tick’s levels (ADR-006 currently lists it under material as well).
 
 ## 0. Confirmed decisions
 
@@ -34,6 +34,11 @@ Changed: `src/engine/interests.js` (`voteFor` reads stored access; `demandTarget
 
 Updated tests: `tests/engine/{state,interests,cabinet,tick,world,dynamics,instruments,perf,save-v5,save-v6,contradictions,bulletins,diplomacy}.test.js` (v7, stored access, 11 contradictions, 17 bulletin kinds, v7 projections, 200 + new gates).
 New tests: `tests/engine/{ideas,technology,save-v7}.test.js`.
+
+**Module exports (integration contract):**
+
+- `ideas.js`: `IDEA_IDS`, `IDEOLOGY_WEIGHT`; `seedIdeas(world)`; `runIdeas(world, events)`; `ideaSocial(world, nation, idea)`; `ideaRaw(world, nation, idea)`; `ideaShare(world, nation, idea)`; `ideaDominant(world, nation)`; `ideaBiasFor(world, nation)`; `ideaDemandDelta(world, nation, interestId)`; `nationalQuestionTarget(world, nation)`.
+- `technology.js`: `TECH_IDS`; `seedTech(world)`; `runTechnology(world, events)`; `techGate(nation, index)`; `techOutputFactor(world, nation)`; `techTradeFactor(world, a, b)`; `techNavyFactor(world, nation)`; `techWarFactor(world, nation)`; `techGrowthFactors(world, nation)`; `techPrintFactor(world, nation)`.
 
 Tick order (ADR-006 §3, amended): material → interests → contradictions → cabinets → outcomes → **world** → records.
 
@@ -87,7 +92,7 @@ Measured at 1804 (spike `poscounts-nofloor.mjs`): 332 populated nodes; a positiv
 
 ### 2.3 Derived scores
 
-`suppression(n) = clamp(0.5 · coercion/100 + regimeBonus(n.regime), 0, 1)`.
+`suppression(n) = clamp(0.5 · coercion/100 + suppressionBonus(n.regime), 0, 1)`.
 
 | regime         | bonus |
 | -------------- | ----- |
@@ -106,7 +111,7 @@ Measured at 1804 (spike `poscounts-nofloor.mjs`): 332 populated nodes; a positiv
 **Social prevalence** (how widespread the idea is):
 
 ```js
-social(n, idea) = Σ_i shareOf(i, n) · effective(n, i, idea) / Σ_i shareOf(i, n)
+social(n, idea) = Σ_i shareOf(i, n) · effective(n, i, idea) / Σ_i shareOf(i, n)   // 0 if the denominator is 0
 ```
 
 **Raw state conviction** (the ruling bloc’s belief):
@@ -121,7 +126,7 @@ raw(n, idea) = Σ_{i ∈ rulingBloc} vote_i · consent_i · effective(n, i, idea
 **Relative state ideology (B-prime):**
 
 ```js
-weight(n, idea) = raw(n, idea) · (REGIME_BONUS[n.ideology]?.[idea] ?? 1)
+weight(n, idea) = raw(n, idea) · (IDEOLOGY_WEIGHT[n.ideology]?.[idea] ?? 1)
 share(n, idea)  = 100 · weight(n, idea) / Σ_idea weight(n, idea)   // 0 if the sum is 0
 dominant(n)     = argmax share; ties by IDEA_IDS order
 adopted(n)      = share(n, dominant) >= 50
@@ -135,7 +140,7 @@ adopted(n)      = share(n, dominant) >= 50
 | absolutism        | 1.0         | 0.5        | 0.5                 | 1.5      |
 | mercantilism      | 1.0         | 1.5        | 0.5                 | 1.0      |
 | theocratic        | 0.75        | 0.5        | 0.5                 | 1.5      |
-| customary         | 1.5         | 0.5        | 0.5                 | 1.0      |
+| customary         | 1.0         | 0.5        | 0.5                 | 1.5      |
 | none              | 1.0         | 1.0        | 1.0                 | 1.0      |
 
 Interpretation: the regime is a **structural bias**, not a gate. A liberal minority in an absolutist state has a 0.5 weight but can still pull policy; it becomes the state ideology only at a 50 % share. This is the framework’s state-as-condensation corrected for the state form’s selective affinity.
@@ -158,7 +163,7 @@ Monthly update, simultaneous over a snapshot of all groups and nations (sorted i
 
 ```js
 supp(idea) = suppressionApplies(idea) ? suppression(n) : 0
-target     = min(100, condition·100·susceptibility·(REGIME_BONUS[ideology][idea] ?? 1))
+target     = min(100, condition·100·susceptibility·(IDEOLOGY_WEIGHT[ideology][idea] ?? 1))
 
 presence += IDEA_RATE · susceptibility · exposure · (100 − presence)/100 · (1 − supp(idea))
 presence += IDEA_REPRODUCTION · max(0, target − presence)/100 · (1 − supp(idea))
@@ -170,7 +175,7 @@ presence  = presence > 0 ? clamp(presence, 10, 100) : 0
 
 Update order: snapshot → exposures → simultaneous growth → reproduction → suppression decay → clamp → recompute social/state → national-question check → bulletins.
 
-**Performance rule:** build partner shares with one pass over `trade.routes` per tick; compute one `tradeContext` for `scarcity`; cache per-nation social/state shares; never call `routeShare` or `scarcity` per partner. Ideas + technology budget **≤ 13 ms/tick** (measured optimised pass 12.7 ms).
+**Performance rule:** build partner shares with one pass over `trade.routes` per tick; compute one `tradeContext` for `scarcity`; one per-nation export-share pass from the cached volumes; cache per-nation social/state shares tick-locally (pure function of stored fields; no cross-tick cache); never call `routeShare`, `colonialExportShare` or `scarcity` per nation or partner. Ideas + technology budget **≤ 13 ms/tick** (measured optimised pass 12.7 ms).
 
 ### 2.5 Adoption thresholds and effects
 
@@ -222,21 +227,24 @@ Instrument affinity table (added to the bias, cap 1.5):
 
 ### 2.6 National question (4C)
 
-New contradiction id `national-question` (label “national question”), poles `['@nation', '@state']`, channel `national`, reducer `representation_expand: { 'national-question': -4 }`.
+New contradiction id `national-question` (label “national question”), appended after `centre-periphery` in `CONTRADICTION_IDS`, poles `['@nation', '@state']`, channel `national`, reducer `representation_expand: { 'national-question': -4 }`.
 
-**Creation path:** excluded from `eligibleContradictions`/`initialContradictions`. The ideas step adds it once when **social nationalism >= 40** and the gate holds; it then persists. This avoids a 1804 auto-creation and a NaN input.
+**Creation path:** excluded from `eligibleContradictions`/`initialContradictions`. `runIdeas` computes the input and writes the **derived, non-persisted** `nation.nationalQuestionInput` (0–100) every tick. It adds the contradiction once when **social nationalism >= 40** and the gate holds; it then persists. This avoids a 1804 auto-creation, a NaN input and an `ideas.js ↔ contradictions.js` import cycle: `contradictions.js` reads `c.nationalQuestionInput`, never imports `ideas.js`.
 
 Gate: `dependent(nation)` **or** `c(centre-periphery) >= 50`. For `partitioned`, the gap is social nationalism itself.
 
-Input (`contradictionContext` gains `socialNationalism = social(n, nationalism)` and `stateNationalism = share(n, nationalism)`; missing `ideas` on a migrated record reads 0):
+Input:
 
 ```js
 gap = kind === 'partitioned' ? socialNationalism : max(0, socialNationalism − stateNationalism)
-extractionPressure = clamp(2 · colonialExportShare(world, n), 0, 1)
+extractionPressure = clamp(2 · exportShare[n], 0, 1)   // one cached pass per tick
 input = 0.60·gap/100 + 0.20·extractionPressure + 0.20·(1 − capacity/100)
+nationalQuestionInput = round6(100 · clamp(input, 0, 1))
 ```
 
-Effects in `tickNation`: **legitimacy target** delta −2 at trenchant, −5 at antagonistic (the applied one-tick change is the usual `/120` smoothing). No territory, `kind`, `clientOf`, ownership or war-status change. On first add, emit a bulletin even though there is no prior tier; label “national integration” when `stateNationalism >= 40`, otherwise “national liberation”, stored in `stakes`. A `nationalQuestion` boolean is stored for 018.
+On first add by the player: `intensity = nationalQuestionInput`, `organisation = round6(0.5·intensity)`, insert then `sortKeys`, and emit a **`contradiction_tier`** bulletin (player only) with the liberation/integration label in `stakes`. The contradiction input is `nationalQuestionInput/100`; `contradictionContext` exposes that field. On the first tick after load the field is absent and reads 0, so intensity decays once before `runIdeas` restores it. `nationalQuestionInput` is not saved; the `nationalQuestion` boolean is.
+
+Effects in `tickNation`: **legitimacy target** delta −2 at trenchant, −5 at antagonistic (the applied one-tick change is the usual `/120` smoothing). No territory, `kind`, `clientOf`, ownership or war-status change. On first add, emit a bulletin even though there is no prior tier; label “national integration” when `stateNationalism >= 40`, otherwise “national liberation”, stored in `stakes`. A `nationalQuestion` boolean is stored for 018. With the 1804 conditions the social-nationalism threshold is reached in only 3 nations at t=0 and rarely later; this is a logged calibration residual, not a gate failure, and 018 may tune the threshold with regime change.
 
 ## 3. Technology model
 
@@ -289,7 +297,7 @@ Caps (after combining): output 1.10, trade 1.05, navy 1.10, war 1.10, dev growth
 - **Output / growth:** `tickNation(world, nation, blockades)` multiplies output and the dev/urban/literacy/capacity/pop increments. `tickMaterial` keeps the clock inert and applies no tech factor.
 - **Trade:** both `policyFactor` and `policyOf` multiply by `tradeFactor(a,b) = 1 + 0.5·(tradeTech(a) − 1) + 0.5·(tradeTech(b) − 1)`, pair-symmetric.
 - **Navy:** effective navy wrappers multiply `nation.navy` by the navy factor in `blockade.js` (`maxNavyOf`) and `war.js` (`navySide`). Stored `navy` is unchanged.
-- **War strength:** `strengthWithTech(world, nation) = strength(nation) · warFactor(nation)`; base `strength` is untouched. Used in `war.js` and `diplomacy.js` where war strength is scored.
+- **War strength:** `strengthWithTech(world, nation) = strength(nation) · warFactor(nation)`; base `strength` is untouched. Used at `war.js:64`, `war.js:278`, `diplomacy.js:131`, and the navy wrappers `war.js:57`/`blockade.js:17`.
 - **Ideas:** `print` exposure uses `ideaPrintFactor(n)`.
 
 **t=0 inert rule:** every technology effect returns 1 when `world.clock.tick === 0`. The 1804 state stores the seeded levels, but `seedTrade`, `seedBlockadeStrengths`, the golden anchor fixture and all t=0 gates see no technology effect. Effects begin at tick 1.
@@ -321,7 +329,7 @@ Invariants added (v7 profile):
 ### 4.2 Save v7
 
 - `encodeV7`/`decodeV7` canonical JSON, 6 dp, sorted keys; `migrateV6(v6)` validates with a **v6 profile**, seeds technology **before** `seedTrade` (so tick > 0 trade sees the migrated levels), seeds ideas from conditions, and adds `national-question` where social nationalism >= 40 and the gate holds.
-- `decodeV6` uses `assertV6Invariants`; `encodeV5`/`encodeV6` accept a v7 world and project only their own fields; v5 keeps mask 127. `decodeV5` uses the v5 profile.
+- `decodeV6` uses `assertV6Invariants`; `encodeV5`/`encodeV6` accept a v7 world and project only their own fields; v5 keeps mask 127. `decodeV5` uses the v5 profile. The shared `encodeNationV4` base drops `interests.ideas`, `tech` and `nationalQuestion`; `encodeWorldV5Body` uses `world.version >= 6`; the v6-shaped branch in `decodeV5` calls `assertV6Invariants`.
 - Save gate **< 2 MB @2004** with full rings. Projection: v6 1,409,140 B + ≈100 KB ideas + ≈25 KB tech ≈ 1.55 MB; measured by worker C before phase close.
 - Migration is deterministic: two runs byte-identical.
 
@@ -334,33 +342,33 @@ Two kinds appended to `BULLETIN_KINDS`, `BULLETIN_DEADLINES`, `WORLD_SEVERITY`:
 | `idea_shift`   | world  | player | player’s dominant idea changes, or its share crosses 50 | 1        | 1        |
 | `tech_adopted` | world  | player | a player technology first reaches 0.5                   | 1        | 2        |
 
-`idea_shift` compares the **previous tick’s** stored shares; the t=0 snapshot initialises the baseline, so UK/France do not fire a false tick-1 bulletin. The first `national-question` add fires a bulletin with the liberation/integration label in `stakes`. Existing rings and caps are inherited.
+`idea_shift` compares the shares captured at the **start of `runIdeas`** with the post-update shares; the t=0 baseline is the seeded state, so UK/France do not fire a false tick-1 bulletin. The first `national-question` add fires a bulletin with the liberation/integration label in `stakes`. Existing rings and caps are inherited.
 
 ## 6. Tests and gates
 
-| Gate                  | Measure                                                                                                                                                                                                                                     |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 schema             | v7/engine 5; **333 entities / 332 populated trade nodes**; tech length 8, 0–1, 6 dp; interest ideas sparse/valid; national-question valid; 013–016 invariants retained                                                                      |
-| G2 determinism        | identical `worldHash` at 1/12/120 ticks; save→load→tick identical; `migrateV6` deterministic and byte-identical                                                                                                                             |
-| G3 1804 anchor        | positive presence 332/332/332/332; state shares: reaction dominant 314, mean 71.4; liberalism dominant 9, mean 12.3; nationalism mean 15.5, social adoption 3; labour mean 0.86; social adoption 0 for liberalism/labour/reaction; floor 10 |
-| G4 spread             | trade monotone in partner state share and `routeShare`; war only for belligerents; print monotone in literacy/capacity/social; prestige only from the top-5 dev set; exposure 0–1; reproduction monotone in condition                       |
-| G5 social/state       | formulas exact on a fixture; consent 0 at loyalty ≤30; consent falls with coercion; raw 0 with no ruling bloc; share sums to 100; regime bonus applied; stored access used; adoption exactly at share 50                                    |
-| G6 adoption effects   | demand delta signs/clamps exact; instrument bias cap 1.5 and affinity ordering; abolition bias conditional only (no unconditional row); no instrument locks                                                                                 |
-| G7 tech gates/seed    | exact 1804 seed set; no tech without every gate term; no year term; absolute `metalsOutput` gates                                                                                                                                           |
-| G8 tech effects       | caps respected; growth monotone; t=0 factors exactly 1; 013 golden anchors exact at t=0; 120-tick fiscal stability (013 G9 tolerances) passes                                                                                               |
-| G9 national question  | added only in the ideas step when social nationalism ≥40 and gate; no 1804 auto-entry; input exact; partitioned exception; legitimacy **target** −2/−5; first bulletin; no territory/kind/ownership change; persists                        |
-| G10 records           | both kinds valid, live ids, deadlines, rings; player-targeted only; no false tick-1 `idea_shift`                                                                                                                                            |
-| G11 performance       | 100 ticks < **9 s**; p95 non-refresh < **80 ms**; refresh < 250 ms; ideas+tech ≤ **13 ms/tick**                                                                                                                                             |
-| G12 regression        | 200 existing engine tests (including updated contradictions/bulletins/save-v5/diplomacy) + new ideas/technology/save-v7; 17 Playwright; `check` + `format:check`                                                                            |
-| G13 no date scripting | no year literal other than the existing 1804; no calendar comparison added                                                                                                                                                                  |
-| G14 save v7           | round-trip at 1804/2004/2400; `migrateV6` from v6; < 2 MB @2004; v6/v5 codecs still pass; v7→v5/v6 projections                                                                                                                              |
-| G15 git               | baseline tag `spec-016-clean`; duplicate-war fix commit; one commit per worker/fix; `spec-017-clean` tag; clean tree at close                                                                                                               |
+| Gate                  | Measure                                                                                                                                                                                                                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 schema             | v7/engine 5; **333 entities / 332 populated trade nodes**; tech length 8, 0–1, 6 dp; interest ideas sparse/valid; national-question valid; 013–016 invariants retained                                                                                                                             |
+| G2 determinism        | identical `worldHash` at 1/12/120 ticks; save→load→tick identical; `migrateV6` deterministic and byte-identical                                                                                                                                                                                    |
+| G3 1804 anchor        | positive presence 332/332/332/332; state shares: reaction **adopted** (share ≥50) in 314, mean 71.4; liberalism adopted in 9, mean 12.3; nationalism mean 15.5, social adoption 3; labour mean 0.86; social adoption 0 for liberalism/labour/reaction; floor 10                                    |
+| G4 spread             | trade monotone in partner state share and `routeShare`; war only for belligerents; print monotone in literacy/capacity/social; prestige only from the top-5 dev set; exposure 0–1; reproduction monotone in condition                                                                              |
+| G5 social/state       | formulas exact on a fixture; consent 0 at loyalty ≤30; consent falls with coercion; raw 0 with no ruling bloc; `abs(Σ share − 100) ≤ 1e-4`; ideology weight applied; stored access used; adoption exactly at share 50                                                                              |
+| G6 adoption effects   | demand delta signs/clamps exact; instrument bias cap 1.5 and affinity ordering; abolition bias conditional only (no unconditional row); no instrument locks                                                                                                                                        |
+| G7 tech gates/seed    | exact 1804 seed set; no tech without every gate term; no year term; absolute `metalsOutput` gates                                                                                                                                                                                                  |
+| G8 tech effects       | caps respected; growth monotone; t=0 factors exactly 1; 013 golden anchors exact at t=0; 120-tick fiscal stability (013 G9 tolerances) passes                                                                                                                                                      |
+| G9 national question  | added only in the ideas step when social nationalism ≥40 and gate; no 1804 auto-entry; input exact; partitioned exception; legitimacy **target** −2/−5; first bulletin; no territory/kind/ownership change; persists; 2400 log counts nations with `nationalQuestion === true` (logged, not gated) |
+| G10 records           | both kinds valid, live ids, deadlines, rings; player-targeted only; no false tick-1 `idea_shift`                                                                                                                                                                                                   |
+| G11 performance       | 100 ticks < **9 s**; p95 non-refresh < **80 ms**; refresh < 250 ms; ideas+tech ≤ **13 ms/tick**                                                                                                                                                                                                    |
+| G12 regression        | 207 existing engine tests (including updated contradictions/bulletins/save-v5/diplomacy) + new ideas/technology/save-v7; 17 Playwright; `check` + `format:check`                                                                                                                                   |
+| G13 no date scripting | no year literal other than the existing 1804; no calendar comparison added                                                                                                                                                                                                                         |
+| G14 save v7           | round-trip at 1804/2004/2400; `migrateV6` from v6; < 2 MB @2004; v6/v5 codecs still pass; v7→v5/v6 projections                                                                                                                                                                                     |
+| G15 git               | baseline tag `spec-016-clean`; both duplicate-war fix commits; one commit per worker/fix; `spec-017-clean` tag; clean tree at close                                                                                                                                                                |
 
-**Logged, not gated (2400 ticks):** mean social prevalence and state shares per idea; number of states with share ≥25 and ≥50; technology adoption and mean levels; no NaN; `assertInvariants` every 120 ticks; debt ceiling at t=2400; 013 anchor table exact at t=0. The log is archived in the phase-close evidence; it does not force diffusion targets.
+**Logged, not gated (2400 ticks):** mean social prevalence and state shares per idea; number of states with share ≥25 and ≥50; number of nations with `nationalQuestion === true`; technology adoption and mean levels; no NaN; `assertInvariants` every 120 ticks; debt ceiling at t=2400; 013 anchor table exact at t=0. The log is archived in the phase-close evidence; it does not force diffusion targets.
 
 **3C acceptance test:** a scratch copy with `voteFor` reading stored access runs `tests/engine/{interests,cabinet,diplomacy,world}.test.js` and the 120-tick anchors. Result already measured: **42/42 pass**; `representation_expand` raises labour/peasant/artisan vote weights by 0.0099/0.0049/0.0086. If any pinned anchor fails after implementation, STOP-and-report.
 
-**Duplicate-war acceptance:** the 015 `callUpAllies` guard plus regression test; a plain 2400-tick run with `assertInvariants` every 120 ticks must complete.
+**Duplicate-war acceptance:** the 015 `callUpAllies` guard **and** the `buildSides` dependent-side filter, each with a regression test; a plain 2400-tick run with `assertInvariants` every 120 ticks must complete.
 
 ## 7. Constants approval table
 
@@ -383,7 +391,7 @@ Two kinds appended to `BULLETIN_KINDS`, `BULLETIN_DEADLINES`, `WORLD_SEVERITY`:
 | 15  | consent floor / scale        | 30 / 50                                                                                   |
 | 16  | consent coercion             | 0.5                                                                                       |
 | 17  | political access weight      | 0.75 (base 0.25), stored access                                                           |
-| 18  | regime bonus                 | §2.3 table                                                                                |
+| 18  | `IDEOLOGY_WEIGHT`            | §2.3 table                                                                                |
 | 19  | demand deltas                | §2.5 table                                                                                |
 | 20  | instrument affinity          | §2.5 table                                                                                |
 | 21  | idea bias cap                | 1.5                                                                                       |
@@ -416,12 +424,12 @@ Pre-dispatch evidence: 2400-tick logged run (calib model), 3C stored-access spik
 
 Git is installed (2.56.0); baseline commit `2527d93` and tag `spec-016-clean` exist. Local identity `World Atlas Engine <engine@localhost>`, no remote. `.gitignore` excludes `node_modules/`, `dist/`, `test-results/`, `playwright-report/`, `.vite/`, `*.log`. Root `index.html` and `scripts/reference/*.geojson` are tracked.
 
-Before worker A: commit the spec and INDEX (`docs: spec 017 draft and attack resolutions`), so the tree is clean.
+Before worker A: commit the spec and INDEX (`docs: spec 017 draft and attack resolutions`), and land the two 015 invariant fixes (`fix(015): prevent duplicate atWar call-up`, `fix(015): drop duplicate dependent war sides`) so the tree is clean and the 2400-tick run completes.
 
 Three sequential workers, each committing only its own files after targeted checks:
 
-- **A (ideas):** `src/engine/ideas.js`, `state.js` idea fields/invariants/seed, `interests.js` demand callback + stored access, `contradictions.js` national-question + reducer + context, `tests/engine/{ideas,state,interests,contradictions}.test.js`. Commit `spec-017(A): ideas core`.
-- **B (technology):** `src/engine/technology.js`, `state.js` tech field/seed/invariants, `tick.js`/`trade.js`/`war.js`/`blockade.js`/`diplomacy.js` effect hooks, `tests/engine/{technology,tick,world,diplomacy}.test.js`. Commit `spec-017(B): technology`.
+- **A (ideas):** `src/engine/ideas.js`, `state.js` v7/engine-5 bump + idea fields/invariants/seed, `interests.js` demand callback + stored access, `contradictions.js` national-question + reducer + context, `tick.js` idea demand callback + national-question legitimacy delta, `tests/engine/{ideas,state,interests,contradictions}.test.js` (A owns the version/`state.test.js` bump). Commit `spec-017(A): ideas core`.
+- **B (technology):** `src/engine/technology.js`, `state.js` tech field/seed/invariants, `tick.js`/`trade.js`/`war.js`/`blockade.js`/`diplomacy.js` effect hooks (after the two committed 015 fixes), `tests/engine/{technology,tick,world,diplomacy}.test.js`. Commit `spec-017(B): technology`.
 - **C (save/records/gates):** `save.js` v7 + `migrateV6` + v6/v5 projections, `cabinet.js` idea bias, `bulletins.js` two kinds + first national-question bulletin, `world.js` steps, `index.js`, `package.json`, `tests/engine/{save-v7,save-v5,save-v6,cabinet,bulletins,dynamics,instruments,perf}.test.js`, full gate pass. Commit `spec-017(C): save v7 and gates`.
 
 A failing targeted check means **no commit**; the worker reports. Fix rounds are `spec-017(fix N): ...`. Phase close once: `npm run test:engine` + `npm run verify` + `npm run qa:grid`, then commit docs/evidence, tag `spec-017-clean`, and confirm `git status --porcelain` is empty.

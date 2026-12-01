@@ -18,7 +18,7 @@
 | 014 | interests-cabinets                       | dispatched → CLEAN              | variable roster, positional power, contradictions, 15 instruments, bulletins; save v4, 120 tests     | `evidence/014-spec-attack-REPORT.md`, `evidence/014-phase-close-REPORT.md`                                 |
 | 015 | security-coupling                        | dispatched → CLEAN              | relations, diplomacy, alliances, war, theatres, save v5; 159 engine tests                            | `evidence/015-spike-REPORT.md`, `evidence/015-phase-close-REPORT.md`                                       |
 | 016 | trade-blockade                           | dispatched → CLEAN              | 10 commodities, gravity routes, prices/scarcity, 35 instruments, blockade, save v6; 200 tests        | `evidence/016-spike-REPORT.md`, `evidence/016-spec-attack-REPORT.md`, `evidence/016-phase-close-REPORT.md` |
-| 017 | ideas-technology                         | draft, round 2 attack pending   | B-prime relative state shares, per-interest presence, 4 routes, suppression, 8 technologies, save v7 | spec 017, `evidence/017-spec-attack-REPORT.md`                                                             |
+| 017 | ideas-technology                         | attacked → dispatch ready       | B-prime relative state shares, per-interest presence, 4 routes, suppression, 8 technologies, save v7 | spec 017, `evidence/017-spec-attack-REPORT.md`                                                             |
 
 New specs: `NNN-slug.md` with a status header — `draft → attacked → amended → dispatched → clean → superseded`.
 Spec-attack runs between `draft` and `dispatched` (constitution loop step 2).

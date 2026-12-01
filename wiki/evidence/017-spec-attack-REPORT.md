@@ -1,6 +1,6 @@
 # Spec 017 — spec attack report
 
-Status: **Round 1 complete, Round 2 pending** · Date: 2026-11-30 · Spec: `wiki/specs/017-ideas-technology.md`
+Status: **Round 1 and Round 2 complete, Round 3 code-review pending** · Date: 2026-11-30 · Spec: `wiki/specs/017-ideas-technology.md`
 
 ## Method
 
@@ -44,6 +44,36 @@ The first draft’s state score (share of consent-weighted power held by carrier
 
 The 2400 log is expected to show a reactionary equilibrium with a liberal constitutional minority; that is the scope-honest outcome, not a gate failure. Shares, not just dominant counts, are logged.
 
-## Round 2
+## Round 2 — blockers (6)
 
-Pending. The revision changes the state score to B-prime, adds reproduction and reaction suppression exemption, changes the tick order, the tech gates and the performance envelope. Round 2 attacks those changes and the resolution of B1–B7.
+| id  | Issue                                                                                                           | Resolution in the revision                                                                                                                                                               |
+| --- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| K1  | Printed `customary` regime row (nationalism 1.5 / reaction 1.0) contradicted the calibration row (reaction 1.5) | Table corrected to the calibration row: customary `1.0 / 0.5 / 0.5 / 1.5`; G3 reproduces exactly                                                                                         |
+| K2  | G3 “dominant” was argmax (sums to 332), but the logged counts are adopted-at-50 (sums to 323)                   | G3 now says **adopted (share ≥ 50)** in 314 reaction / 9 liberal; `stateProjection` stays on argmax                                                                                      |
+| K3  | Ideas+tech budget still 8 ms/tick in the draft, contradicting the 12.7 ms measurement                           | Set to **≤ 13 ms/tick** in §2.4, G11 and §7                                                                                                                                              |
+| K4  | `colonialExportShare` is O(routes) per call and would blow G11                                                  | One per-tick export-share map from cached volumes; `nationalQuestionInput` consumes it; never per nation                                                                                 |
+| K5  | National-question insert lacked `stateNationalism`, initial intensity/organisation and the bulletin kind        | Pinned `stateNationalism = share(nationalism)`, `intensity = nationalQuestionInput`, `organisation = 0.5·intensity`, insert+`sortKeys`, bulletin kind `contradiction_tier` (player only) |
+| K6  | `tick.js` was in no worker list; `state.test.js` version bump unassigned; G15 fix-commit slot missing           | A owns `tick.js` idea/national-question hooks and the v7/engine-5 `state.test.js` bump; two pre-A fix commits pinned; B owns `diplomacy.js` after them                                   |
+
+## Round 2 — non-blocking (15)
+
+| id  | Issue                                                                  | Resolution                                                                                                                    |
+| --- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| N-a | `social()` zero-denominator guard                                      | Pinned `social = 0` when `Σ shareOf = 0`                                                                                      |
+| N-b | `REGIME_BONUS` collides with the existing politics export              | Renamed `IDEOLOGY_WEIGHT` (ideology) and `suppressionBonus` (regime)                                                          |
+| N-c | Share-sum tolerance                                                    | G5 gates `abs(Σ share − 100) ≤ 1e-4`                                                                                          |
+| N-d | Archived 2400 log used a dev-filtered trade route absent from the spec | Regenerated with the printed symmetric formula; spike report updated                                                          |
+| N-e | `idea_shift` baseline taken at the wrong point                         | Captured at the start of `runIdeas`, post-drift, pre-update                                                                   |
+| N-f | Tick-local cache purity                                                | Pinned pure function of stored fields; no cross-tick cache                                                                    |
+| N-g | v7→v4/v5/v6 projection traps                                           | `encodeNationV4` drops ideas/tech/nationalQuestion; `encodeWorldV5Body` `>=6`; `decodeV5` v6 branch uses `assertV6Invariants` |
+| N-h | Contradiction key order                                                | Insert then `sortKeys`                                                                                                        |
+| N-i | War-strength call sites                                                | Listed `war.js:64,278`, `diplomacy.js:131`, `war.js:57`/`blockade.js:17`                                                      |
+| N-j | Test count 200 vs 207                                                  | G12 pinned 207 existing tests                                                                                                 |
+| N-k | First-add bulletin player-only                                         | Wording fixed                                                                                                                 |
+| N-l | ADR-006 §3 still lists tech in material                                | Phase-close amendment pinned                                                                                                  |
+| N-m | `workers` field                                                        | Corrected to `classes.workers`                                                                                                |
+| N-o | `national-question` tie-break position                                 | Appended after `centre-periphery`                                                                                             |
+
+## Round 2 verdict
+
+**DEFECTS → resolved in the revision.** The B-prime model is implementable from stored fields, the 1804 seed set reproduces, the 2400 run completes after the two 015 fixes, and the remaining changes are pinned. Round 3 is a code-review check before dispatch, not a new design pass.
