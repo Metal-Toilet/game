@@ -1,0 +1,143 @@
+.atlas-debug-toggle {
+  position: fixed;
+  z-index: 120;
+  right: 10px;
+  bottom: 10px;
+  border: 1px solid #7c683d;
+  background: rgba(27, 33, 27, 0.94);
+  color: #d0aa54;
+  font:
+    700 9px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0.12em;
+  padding: 6px 8px;
+  cursor: pointer;
+  display: none;
+}
+.atlas-debug-toggle.visible {
+  display: block;
+}
+.atlas-debug-panel {
+  position: fixed;
+  z-index: 130;
+  left: 12px;
+  bottom: 12px;
+  width: min(430px, calc(100vw - 24px));
+  max-height: min(66vh, 620px);
+  display: none;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  background: rgba(12, 17, 14, 0.97);
+  border: 1px solid #5e6c5e;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  color: #cbd4c8;
+  font:
+    11px/1.45 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.atlas-debug-panel.open {
+  display: grid;
+}
+.atlas-debug-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 11px;
+  border-bottom: 1px solid #354237;
+  color: #d0aa54;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+.atlas-debug-head button {
+  border: 0;
+  background: transparent;
+  color: #9da99d;
+  cursor: pointer;
+  font: inherit;
+}
+.atlas-debug-tabs {
+  display: flex;
+  border-bottom: 1px solid #354237;
+}
+.atlas-debug-tab {
+  flex: 1;
+  border: 0;
+  border-right: 1px solid #354237;
+  background: #151c17;
+  color: #8f9c90;
+  padding: 7px;
+  cursor: pointer;
+  font: inherit;
+}
+.atlas-debug-tab.active {
+  background: #263128;
+  color: #d0aa54;
+}
+.atlas-debug-body {
+  overflow: auto;
+  padding: 10px 11px 13px;
+}
+.atlas-debug-body pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #b9c6b7;
+  font: inherit;
+}
+.atlas-debug-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.atlas-debug-actions button {
+  border: 1px solid #3f4d40;
+  background: #1c261e;
+  color: #c4cec1;
+  padding: 6px;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.atlas-debug-actions button:hover {
+  border-color: #8b7442;
+  color: #e2d6b5;
+}
+.atlas-debug-log {
+  display: grid;
+  gap: 5px;
+}
+.atlas-debug-entry {
+  border-bottom: 1px solid #283329;
+  padding-bottom: 5px;
+}
+.atlas-debug-entry.error {
+  color: #d98b7e;
+}
+.atlas-debug-entry.warn {
+  color: #d2b56f;
+}
+.atlas-debug-entry .time {
+  color: #657467;
+  margin-right: 6px;
+}
+.atlas-debug-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 12px;
+  margin-bottom: 10px;
+}
+.atlas-debug-summary div {
+  border-bottom: 1px solid #2b372d;
+  padding-bottom: 3px;
+}
+.atlas-debug-summary span {
+  color: #718073;
+}
+.atlas-debug-summary strong {
+  float: right;
+  color: #c7d2c2;
+  font-weight: 500;
+}

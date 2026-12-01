@@ -1,0 +1,4401 @@
+{
+  "method": {
+    "grid": "0.25° lon/lat cell centres (1440×720); land cells only (world-atlas 110m land)",
+    "iou": "|A∩B| / |A∪B| over land-cell sets",
+    "coverage": "|A∩B| / |A|",
+    "matching": "name normalisation + curated aliases first, otherwise geometry max-IoU",
+    "flag": "iou < 0.6 or no match",
+    "ranking": "area_km² × (1 − IoU)",
+    "area": "d3.geoArea of the pre-projection lon/lat source geometry",
+    "geometrySource": "scripts/build-world.cjs polity table (countries union vs authored polys)"
+  },
+  "inputs": {
+    "polities": "src/world-data.js (roster) + scripts/build-world.cjs (source geometry)",
+    "cliopatria": {
+      "file": "cliopatria-1804.geojson",
+      "sha256": "42074c6bbf8ea7586e20b9ba5a6af53cf39154cd3fe94e88964d737c52be444d",
+      "features": 124
+    },
+    "ohm": {
+      "file": "ohm-1804.geojson",
+      "sha256": "c931bd86269d560cb8c23f68ff3af09702579316c7401d2771d3213e269d3dcf",
+      "features": 169
+    }
+  },
+  "summary": {
+    "polities": 204,
+    "withMatches": 173,
+    "nameMatched": 104,
+    "geometryMatched": 69,
+    "noMatch": 31,
+    "flaggedIoU": 118,
+    "belowGrid": 8,
+    "unmatchedReference": 60,
+    "landCells": 314019
+  },
+  "top15": [
+    {
+      "name": "Antarctica",
+      "kind": "unexplored",
+      "group": "local",
+      "region": "antarctica",
+      "geometrySource": "modern countries union",
+      "areaKm2": 12236288,
+      "cells": 66556,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 12236288
+    },
+    {
+      "name": "Tibet",
+      "kind": "client",
+      "group": "qing",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 1166318,
+      "cells": 1787,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Qing Dynasty",
+        "method": "geometry",
+        "iou": 0.083,
+        "coverage": 0.9843
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 1069565
+    },
+    {
+      "name": "Dutch East Indies — Eastern isles",
+      "kind": "colony",
+      "group": "dutch",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 1131641,
+      "cells": 185,
+      "match": {
+        "dataset": "ohm",
+        "name": "Nederlands-Indië",
+        "method": "name",
+        "iou": 0.067,
+        "coverage": 0.8432
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 1055842
+    },
+    {
+      "name": "Regency of Tripoli",
+      "kind": "vassal",
+      "group": "ottoman",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 1074687,
+      "cells": 1574,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Karamanli Dynasty",
+        "method": "name",
+        "iou": 0.0673,
+        "coverage": 0.0673
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 1002312
+    },
+    {
+      "name": "Ottoman Empire",
+      "kind": "sovereign",
+      "group": "ottoman",
+      "region": "mena",
+      "geometrySource": "countries union + authored polys",
+      "areaKm2": 2368246,
+      "cells": 3268,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Ottoman Empire",
+        "method": "name",
+        "iou": 0.5946,
+        "coverage": 0.8501
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 960072
+    },
+    {
+      "name": "Ottoman Egypt",
+      "kind": "colony",
+      "group": "ottoman",
+      "region": "mena",
+      "geometrySource": "authored polys",
+      "areaKm2": 1129893,
+      "cells": 1577,
+      "match": {
+        "dataset": "ohm",
+        "name": "دولتْ علیّه عثمانیّه",
+        "method": "geometry",
+        "iou": 0.1782,
+        "coverage": 0.7831
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 928563
+    },
+    {
+      "name": "Bengal Presidency (East India Company)",
+      "kind": "company",
+      "group": "british",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 1321141,
+      "cells": 1834,
+      "match": {
+        "dataset": "ohm",
+        "name": "Company Raj",
+        "method": "geometry",
+        "iou": 0.3962,
+        "coverage": 0.464
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 797728
+    },
+    {
+      "name": "Peru",
+      "kind": "colony",
+      "group": "spanish",
+      "region": "latin-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 973661,
+      "cells": 1271,
+      "match": {
+        "dataset": "ohm",
+        "name": "Virreinato del Perú",
+        "method": "name",
+        "iou": 0.2399,
+        "coverage": 0.9646
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 740104
+    },
+    {
+      "name": "Regency of Algiers",
+      "kind": "vassal",
+      "group": "ottoman",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 1057971,
+      "cells": 1598,
+      "match": {
+        "dataset": "ohm",
+        "name": "دولة الجزائر",
+        "method": "name",
+        "iou": 0.4388,
+        "coverage": 0.4418
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 593753
+    },
+    {
+      "name": "Kazakh Junior Horde",
+      "kind": "vassal",
+      "group": "russian",
+      "region": "central-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 732376,
+      "cells": 1304,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kazakh Khanate",
+        "method": "name",
+        "iou": 0.2031,
+        "coverage": 0.648
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 583612
+    },
+    {
+      "name": "Cape Colony",
+      "kind": "colony",
+      "group": "dutch",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 470722,
+      "cells": 652,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "British Cape Colony",
+        "method": "name",
+        "iou": 0,
+        "coverage": 0
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 470722
+    },
+    {
+      "name": "Kazakh Middle Horde",
+      "kind": "vassal",
+      "group": "russian",
+      "region": "central-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 728059,
+      "cells": 1421,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kazakh Khanate",
+        "method": "name",
+        "iou": 0.3758,
+        "coverage": 0.9845
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 454474
+    },
+    {
+      "name": "Durrani Afghanistan",
+      "kind": "partitioned",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "countries union + authored polys",
+      "areaKm2": 805013,
+      "cells": 1263,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Durrani Empire",
+        "method": "geometry",
+        "iou": 0.5008,
+        "coverage": 0.9683
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 401847
+    },
+    {
+      "name": "Madras Presidency (East India Company)",
+      "kind": "company",
+      "group": "british",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 626998,
+      "cells": 816,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "British East India Company",
+        "method": "geometry",
+        "iou": 0.3872,
+        "coverage": 0.8603
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 384222
+    },
+    {
+      "name": "Rupert's Land",
+      "kind": "company",
+      "group": "british",
+      "region": "north-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 483258,
+      "cells": 2519,
+      "match": {
+        "dataset": "ohm",
+        "name": "Rupert's Land",
+        "method": "name",
+        "iou": 0.2446,
+        "coverage": 0.9532
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 365064
+    }
+  ],
+  "polities": [
+    {
+      "name": "Aceh Sultanate",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 97291,
+      "cells": 67,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Aceh",
+        "method": "geometry",
+        "iou": 0.6866,
+        "coverage": 0.6866
+      },
+      "flags": [],
+      "score": 30494
+    },
+    {
+      "name": "Ahom Kingdom (Assam)",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 153742,
+      "cells": 226,
+      "match": {
+        "dataset": "ohm",
+        "name": "འབྲུག་རྒྱལ་ཁབ།",
+        "method": "geometry",
+        "iou": 0.1751,
+        "coverage": 0.1991
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 126822
+    },
+    {
+      "name": "Ankole",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 28871,
+      "cells": 39,
+      "match": {
+        "dataset": "ohm",
+        "name": "Ubwami bw'u Rwanda",
+        "method": "geometry",
+        "iou": 0.023,
+        "coverage": 0.0513
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 28207
+    },
+    {
+      "name": "Antankarana",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 9564,
+      "cells": 12,
+      "match": {
+        "dataset": "ohm",
+        "name": "Fanjakan'Imerina",
+        "method": "geometry",
+        "iou": 0.0149,
+        "coverage": 1
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 9422
+    },
+    {
+      "name": "Antarctica",
+      "kind": "unexplored",
+      "group": "local",
+      "region": "antarctica",
+      "geometrySource": "modern countries union",
+      "areaKm2": 12236288,
+      "cells": 66556,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 12236288
+    },
+    {
+      "name": "Ashanti Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 45523,
+      "cells": 58,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Ashanti Empire",
+        "method": "name",
+        "iou": 0.2915,
+        "coverage": 1
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 32255
+    },
+    {
+      "name": "Aussa Sultanate",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 46817,
+      "cells": 62,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Ethiopian Empire",
+        "method": "geometry",
+        "iou": 0.0053,
+        "coverage": 0.0323
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 46569
+    },
+    {
+      "name": "Awadh",
+      "kind": "client",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 54050,
+      "cells": 77,
+      "match": {
+        "dataset": "ohm",
+        "name": "Awadh",
+        "method": "name",
+        "iou": 0.2531,
+        "coverage": 0.5325
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 40370
+    },
+    {
+      "name": "Bagirmi",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 65620,
+      "cells": 86,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Bornu Empire",
+        "method": "geometry",
+        "iou": 0.1474,
+        "coverage": 0.8023
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 55945
+    },
+    {
+      "name": "Bahama Islands",
+      "kind": "colony",
+      "group": "british",
+      "region": "latin-america",
+      "geometrySource": "modern countries union",
+      "areaKm2": 15617,
+      "cells": 23,
+      "match": {
+        "dataset": "ohm",
+        "name": "Colony of the Bahamas",
+        "method": "name",
+        "iou": 0.913,
+        "coverage": 0.913
+      },
+      "flags": [],
+      "score": 1358
+    },
+    {
+      "name": "Bamana Empire of Ségou",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 61327,
+      "cells": 81,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Bamana Empire",
+        "method": "name",
+        "iou": 0.1632,
+        "coverage": 0.3827
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 51321
+    },
+    {
+      "name": "Batavian Republic",
+      "kind": "client",
+      "group": "dutch",
+      "region": "europe",
+      "geometrySource": "modern countries union",
+      "areaKm2": 39864,
+      "cells": 86,
+      "match": {
+        "dataset": "ohm",
+        "name": "Bataafs Gemenebest",
+        "method": "name",
+        "iou": 0.8736,
+        "coverage": 0.8837
+      },
+      "flags": [],
+      "score": 5040
+    },
+    {
+      "name": "Belgrade Pashalik (Serbia)",
+      "kind": "contested",
+      "group": "ottoman",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 47819,
+      "cells": 85,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Ottoman Empire",
+        "method": "geometry",
+        "iou": 0.0184,
+        "coverage": 0.9059
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 46940
+    },
+    {
+      "name": "Bengal Presidency (East India Company)",
+      "kind": "company",
+      "group": "british",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 1321141,
+      "cells": 1834,
+      "match": {
+        "dataset": "ohm",
+        "name": "Company Raj",
+        "method": "geometry",
+        "iou": 0.3962,
+        "coverage": 0.464
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 797728
+    },
+    {
+      "name": "Benin Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 24826,
+      "cells": 31,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 24826
+    },
+    {
+      "name": "Berbice–Demerara–Essequibo",
+      "kind": "contested",
+      "group": "british",
+      "region": "latin-america",
+      "geometrySource": "modern countries union",
+      "areaKm2": 210761,
+      "cells": 270,
+      "match": {
+        "dataset": "ohm",
+        "name": "Colony of Berbice",
+        "method": "geometry",
+        "iou": 0.2103,
+        "coverage": 0.2111
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 166431
+    },
+    {
+      "name": "Betsileo",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 30063,
+      "cells": 41,
+      "match": {
+        "dataset": "ohm",
+        "name": "Fanjakan'Imerina",
+        "method": "geometry",
+        "iou": 0.0507,
+        "coverage": 1
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 28538
+    },
+    {
+      "name": "Bhutan (Druk state)",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 38692,
+      "cells": 54,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Bhutan",
+        "method": "geometry",
+        "iou": 0.8226,
+        "coverage": 0.9444
+      },
+      "flags": [],
+      "score": 6865
+    },
+    {
+      "name": "Bombay Presidency (East India Company)",
+      "kind": "company",
+      "group": "british",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 12943,
+      "cells": 7,
+      "match": {
+        "dataset": "ohm",
+        "name": "मराठा साम्राज्य",
+        "method": "geometry",
+        "iou": 0.0039,
+        "coverage": 0.8571
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 12893
+    },
+    {
+      "name": "Borgu (Bariba) states",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 27707,
+      "cells": 38,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 27707
+    },
+    {
+      "name": "Brazil",
+      "kind": "colony",
+      "group": "portuguese",
+      "region": "latin-america",
+      "geometrySource": "modern countries union",
+      "areaKm2": 8540767,
+      "cells": 11362,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Portuguese Empire",
+        "method": "geometry",
+        "iou": 0.8947,
+        "coverage": 0.9053
+      },
+      "flags": [],
+      "score": 898950
+    },
+    {
+      "name": "Brunei",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 77074,
+      "cells": 100,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Brunei",
+        "method": "name",
+        "iou": 0.1208,
+        "coverage": 0.18
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 67763
+    },
+    {
+      "name": "Buganda",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 55023,
+      "cells": 70,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 55023
+    },
+    {
+      "name": "Bunyoro-Kitara",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 58402,
+      "cells": 76,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 58402
+    },
+    {
+      "name": "Burundi",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 30108,
+      "cells": 41,
+      "match": {
+        "dataset": "ohm",
+        "name": "Ubwami bw'Urundi",
+        "method": "geometry",
+        "iou": 0.6739,
+        "coverage": 0.7561
+      },
+      "flags": [],
+      "score": 9818
+    },
+    {
+      "name": "Cambodia",
+      "kind": "vassal",
+      "group": "siamese",
+      "region": "southeast-asia",
+      "geometrySource": "modern countries union",
+      "areaKm2": 182954,
+      "cells": 244,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Cambodia",
+        "method": "name",
+        "iou": 0.5731,
+        "coverage": 0.5943
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 78099
+    },
+    {
+      "name": "Canary Islands",
+      "kind": "colony",
+      "group": "spanish",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 60271,
+      "cells": 0,
+      "match": null,
+      "flags": [
+        "no-match",
+        "below-grid"
+      ],
+      "score": 60271
+    },
+    {
+      "name": "Cape Colony",
+      "kind": "colony",
+      "group": "dutch",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 470722,
+      "cells": 652,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "British Cape Colony",
+        "method": "name",
+        "iou": 0,
+        "coverage": 0
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 470722
+    },
+    {
+      "name": "Caucasian khanates (Qajar sphere)",
+      "kind": "vassal",
+      "group": "persian",
+      "region": "mena",
+      "geometrySource": "authored polys",
+      "areaKm2": 99854,
+      "cells": 166,
+      "match": {
+        "dataset": "ohm",
+        "name": "Iran",
+        "method": "geometry",
+        "iou": 0.0585,
+        "coverage": 1
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 94013
+    },
+    {
+      "name": "Ceylon",
+      "kind": "colony",
+      "group": "british",
+      "region": "south-asia",
+      "geometrySource": "modern countries union",
+      "areaKm2": 65646,
+      "cells": 88,
+      "match": {
+        "dataset": "ohm",
+        "name": "British Ceylon",
+        "method": "name",
+        "iou": 0.9659,
+        "coverage": 0.9659
+      },
+      "flags": [],
+      "score": 2238
+    },
+    {
+      "name": "Cis-Sutlej Sikh misls",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 34429,
+      "cells": 52,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Mughal Empire",
+        "method": "geometry",
+        "iou": 0.0642,
+        "coverage": 0.6538
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 32220
+    },
+    {
+      "name": "Dagbon",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 24580,
+      "cells": 28,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 24580
+    },
+    {
+      "name": "Darfur Sultanate",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 286036,
+      "cells": 380,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Darfur",
+        "method": "geometry",
+        "iou": 0.7636,
+        "coverage": 0.8842
+      },
+      "flags": [],
+      "score": 67608
+    },
+    {
+      "name": "Denmark–Norway",
+      "kind": "sovereign",
+      "group": "danish",
+      "region": "europe",
+      "geometrySource": "countries union + authored polys",
+      "areaKm2": 2754510,
+      "cells": 12766,
+      "match": {
+        "dataset": "ohm",
+        "name": "Danmark-Norge",
+        "method": "name",
+        "iou": 0.9548,
+        "coverage": 0.9573
+      },
+      "flags": [],
+      "score": 124599
+    },
+    {
+      "name": "Durrani Afghanistan",
+      "kind": "partitioned",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "countries union + authored polys",
+      "areaKm2": 805013,
+      "cells": 1263,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Durrani Empire",
+        "method": "geometry",
+        "iou": 0.5008,
+        "coverage": 0.9683
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 401847
+    },
+    {
+      "name": "Dutch East Indies — Eastern isles",
+      "kind": "colony",
+      "group": "dutch",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 1131641,
+      "cells": 185,
+      "match": {
+        "dataset": "ohm",
+        "name": "Nederlands-Indië",
+        "method": "name",
+        "iou": 0.067,
+        "coverage": 0.8432
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 1055842
+    },
+    {
+      "name": "Dutch East Indies — Java & Madura",
+      "kind": "colony",
+      "group": "dutch",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 149417,
+      "cells": 147,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Dutch East Indies",
+        "method": "name",
+        "iou": 0.3492,
+        "coverage": 0.7007
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 97248
+    },
+    {
+      "name": "Dutch East Indies — West Sumatra coast",
+      "kind": "colony",
+      "group": "dutch",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 128250,
+      "cells": 101,
+      "match": {
+        "dataset": "ohm",
+        "name": "Nederlands-Indië",
+        "method": "name",
+        "iou": 0.0435,
+        "coverage": 0.9901
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 122676
+    },
+    {
+      "name": "Electorate of Baden",
+      "kind": "sovereign",
+      "group": "german",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 20719,
+      "cells": 40,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Electorate of Baden",
+        "method": "name",
+        "iou": 0.2727,
+        "coverage": 0.3
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 15068
+    },
+    {
+      "name": "Electorate of Bavaria",
+      "kind": "sovereign",
+      "group": "german",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 84297,
+      "cells": 166,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Duchy of Bavaria",
+        "method": "name",
+        "iou": 0.5389,
+        "coverage": 0.5843
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 38870
+    },
+    {
+      "name": "Electorate of Hanover",
+      "kind": "contested",
+      "group": "british",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 54434,
+      "cells": 113,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Hanover",
+        "method": "name",
+        "iou": 0.4355,
+        "coverage": 0.4779
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 30729
+    },
+    {
+      "name": "Electorate of Saxony",
+      "kind": "sovereign",
+      "group": "german",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 22286,
+      "cells": 43,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Electorate of Saxony",
+        "method": "name",
+        "iou": 0.4667,
+        "coverage": 0.814
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 11886
+    },
+    {
+      "name": "Electorate of Württemberg",
+      "kind": "sovereign",
+      "group": "german",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 16311,
+      "cells": 32,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Electorate of Württemberg",
+        "method": "name",
+        "iou": 0.25,
+        "coverage": 0.3125
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 12233
+    },
+    {
+      "name": "Emirate of Brakna",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 31636,
+      "cells": 32,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 31636
+    },
+    {
+      "name": "Emirate of Harar",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 17411,
+      "cells": 23,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 17411
+    },
+    {
+      "name": "Emirate of Trarza",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 61493,
+      "cells": 72,
+      "match": {
+        "dataset": "ohm",
+        "name": "إمامة فوتة تورو",
+        "method": "geometry",
+        "iou": 0.064,
+        "coverage": 0.1111
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 57557
+    },
+    {
+      "name": "Ethiopian Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 385286,
+      "cells": 513,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Ethiopian Empire",
+        "method": "name",
+        "iou": 0.522,
+        "coverage": 0.5556
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 184175
+    },
+    {
+      "name": "Fezzan (Awlad Sulayman)",
+      "kind": "vassal",
+      "group": "ottoman",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 278762,
+      "cells": 405,
+      "match": {
+        "dataset": "ohm",
+        "name": "دولتْ علیّه عثمانیّه",
+        "method": "geometry",
+        "iou": 0.0352,
+        "coverage": 0.5877
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 268942
+    },
+    {
+      "name": "France",
+      "kind": "sovereign",
+      "group": "french",
+      "region": "europe",
+      "geometrySource": "countries union + authored polys",
+      "areaKm2": 777335,
+      "cells": 1368,
+      "match": {
+        "dataset": "ohm",
+        "name": "République (Empire) française",
+        "method": "name",
+        "iou": 0.8495,
+        "coverage": 0.8706
+      },
+      "flags": [],
+      "score": 116988
+    },
+    {
+      "name": "French Guiana",
+      "kind": "colony",
+      "group": "french",
+      "region": "latin-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 92494,
+      "cells": 112,
+      "match": {
+        "dataset": "ohm",
+        "name": "Colonie de la Guyane",
+        "method": "geometry",
+        "iou": 0.9732,
+        "coverage": 0.9732
+      },
+      "flags": [],
+      "score": 2478
+    },
+    {
+      "name": "Funj Sultanate",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 316456,
+      "cells": 423,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Funj Sultanate",
+        "method": "name",
+        "iou": 0.4216,
+        "coverage": 0.8842
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 183023
+    },
+    {
+      "name": "Geledi Sultanate",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 37413,
+      "cells": 52,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 37413
+    },
+    {
+      "name": "Gonja",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 27863,
+      "cells": 39,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Ashanti Empire",
+        "method": "geometry",
+        "iou": 0.0578,
+        "coverage": 0.3333
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 26253
+    },
+    {
+      "name": "Guadeloupe",
+      "kind": "colony",
+      "group": "french",
+      "region": "latin-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 4899,
+      "cells": 0,
+      "match": null,
+      "flags": [
+        "no-match",
+        "below-grid"
+      ],
+      "score": 4899
+    },
+    {
+      "name": "Gyaman (Abron)",
+      "kind": "tributary",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 11465,
+      "cells": 14,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Ashanti Empire",
+        "method": "geometry",
+        "iou": 0.0545,
+        "coverage": 0.7857
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 10841
+    },
+    {
+      "name": "Habsburg Monarchy",
+      "kind": "sovereign",
+      "group": "habsburg",
+      "region": "europe",
+      "geometrySource": "countries union + authored polys",
+      "areaKm2": 712711,
+      "cells": 1242,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Habsburg Monarchy",
+        "method": "name",
+        "iou": 0.8203,
+        "coverage": 0.9259
+      },
+      "flags": [],
+      "score": 128105
+    },
+    {
+      "name": "Haiti",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "latin-america",
+      "geometrySource": "modern countries union",
+      "areaKm2": 28626,
+      "cells": 36,
+      "match": {
+        "dataset": "ohm",
+        "name": "Empire d'Haïti",
+        "method": "name",
+        "iou": 0.3429,
+        "coverage": 1
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 18812
+    },
+    {
+      "name": "Hausa states",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 167222,
+      "cells": 215,
+      "match": {
+        "dataset": "ohm",
+        "name": "دولة الخلافة في بلاد السودان",
+        "method": "geometry",
+        "iou": 0.3764,
+        "coverage": 0.9209
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 104275
+    },
+    {
+      "name": "Hesse-Darmstadt",
+      "kind": "sovereign",
+      "group": "german",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 7323,
+      "cells": 13,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Electorate of Hesse",
+        "method": "geometry",
+        "iou": 0.0789,
+        "coverage": 0.2308
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 6744
+    },
+    {
+      "name": "Hesse-Kassel",
+      "kind": "sovereign",
+      "group": "german",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 18728,
+      "cells": 40,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Electorate of Hesse",
+        "method": "geometry",
+        "iou": 0.4468,
+        "coverage": 0.525
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 10360
+    },
+    {
+      "name": "Holy Roman Empire minor states",
+      "kind": "sovereign",
+      "group": "german",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 70023,
+      "cells": 141,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Holy Roman Empire Minor States",
+        "method": "name",
+        "iou": 0.373,
+        "coverage": 0.6454
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 43908
+    },
+    {
+      "name": "Hyderabad",
+      "kind": "client",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 305461,
+      "cells": 415,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Maratha Empire",
+        "method": "geometry",
+        "iou": 0.1429,
+        "coverage": 0.5952
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 261798
+    },
+    {
+      "name": "Igala",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 15834,
+      "cells": 21,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 15834
+    },
+    {
+      "name": "Île Bourbon (Réunion)",
+      "kind": "colony",
+      "group": "french",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 3282,
+      "cells": 0,
+      "match": {
+        "dataset": "ohm",
+        "name": "La Réunion",
+        "method": "name",
+        "iou": 0,
+        "coverage": 0
+      },
+      "flags": [
+        "iou<0.6",
+        "below-grid"
+      ],
+      "score": 3282
+    },
+    {
+      "name": "Île de France (Mauritius)",
+      "kind": "colony",
+      "group": "french",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 3082,
+      "cells": 0,
+      "match": {
+        "dataset": "ohm",
+        "name": "Île de France",
+        "method": "name",
+        "iou": 0,
+        "coverage": 0
+      },
+      "flags": [
+        "iou<0.6",
+        "below-grid"
+      ],
+      "score": 3082
+    },
+    {
+      "name": "Imamate of Futa Jallon",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 66085,
+      "cells": 85,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 66085
+    },
+    {
+      "name": "Imamate of Futa Toro",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 35083,
+      "cells": 50,
+      "match": {
+        "dataset": "ohm",
+        "name": "إمامة فوتة تورو",
+        "method": "geometry",
+        "iou": 0.4051,
+        "coverage": 0.64
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 20872
+    },
+    {
+      "name": "Italian Republic",
+      "kind": "client",
+      "group": "french",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 40695,
+      "cells": 74,
+      "match": {
+        "dataset": "ohm",
+        "name": "Repubblica Italiana",
+        "method": "name",
+        "iou": 0.6947,
+        "coverage": 0.8919
+      },
+      "flags": [],
+      "score": 12423
+    },
+    {
+      "name": "Jamaica",
+      "kind": "colony",
+      "group": "british",
+      "region": "latin-america",
+      "geometrySource": "modern countries union",
+      "areaKm2": 12483,
+      "cells": 18,
+      "match": {
+        "dataset": "ohm",
+        "name": "Colony of Jamaica",
+        "method": "name",
+        "iou": 0.9444,
+        "coverage": 0.9444
+      },
+      "flags": [],
+      "score": 694
+    },
+    {
+      "name": "Johor–Riau–Lingga Sultanate",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 31279,
+      "cells": 11,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Johor",
+        "method": "name",
+        "iou": 0.0397,
+        "coverage": 0.9091
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 30037
+    },
+    {
+      "name": "Joseon Korea",
+      "kind": "tributary",
+      "group": "qing",
+      "region": "east-asia",
+      "geometrySource": "modern countries union",
+      "areaKm2": 224583,
+      "cells": 369,
+      "match": {
+        "dataset": "ohm",
+        "name": "朝鮮 조선",
+        "method": "name",
+        "iou": 0.9732,
+        "coverage": 0.9837
+      },
+      "flags": [],
+      "score": 6021
+    },
+    {
+      "name": "Kaabu Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 40760,
+      "cells": 56,
+      "match": {
+        "dataset": "ohm",
+        "name": "Cabo Verde Português",
+        "method": "geometry",
+        "iou": 0.2262,
+        "coverage": 0.3393
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 31541
+    },
+    {
+      "name": "Kaarta",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 47321,
+      "cells": 62,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 47321
+    },
+    {
+      "name": "Kandyan Kingdom",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 25576,
+      "cells": 36,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "British Ceylon",
+        "method": "geometry",
+        "iou": 0.6087,
+        "coverage": 0.7778
+      },
+      "flags": [],
+      "score": 10008
+    },
+    {
+      "name": "Kanem–Bornu Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 235387,
+      "cells": 314,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Bornu Empire",
+        "method": "geometry",
+        "iou": 0.5059,
+        "coverage": 0.8185
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 116303
+    },
+    {
+      "name": "Karagwe",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 32623,
+      "cells": 42,
+      "match": {
+        "dataset": "ohm",
+        "name": "Ubwami bw'u Rwanda",
+        "method": "geometry",
+        "iou": 0.1795,
+        "coverage": 0.3333
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 26768
+    },
+    {
+      "name": "Kazakh Junior Horde",
+      "kind": "vassal",
+      "group": "russian",
+      "region": "central-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 732376,
+      "cells": 1304,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kazakh Khanate",
+        "method": "name",
+        "iou": 0.2031,
+        "coverage": 0.648
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 583612
+    },
+    {
+      "name": "Kazakh Middle Horde",
+      "kind": "vassal",
+      "group": "russian",
+      "region": "central-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 728059,
+      "cells": 1421,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kazakh Khanate",
+        "method": "name",
+        "iou": 0.3758,
+        "coverage": 0.9845
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 454474
+    },
+    {
+      "name": "Kazembe (Lunda-Chitapangwa)",
+      "kind": "client",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 75541,
+      "cells": 102,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 75541
+    },
+    {
+      "name": "Kebbi",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 25205,
+      "cells": 34,
+      "match": {
+        "dataset": "ohm",
+        "name": "دولة الخلافة في بلاد السودان",
+        "method": "geometry",
+        "iou": 0.0564,
+        "coverage": 0.8529
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 23783
+    },
+    {
+      "name": "Khanate of Bukhara",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "central-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 291668,
+      "cells": 485,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Emirate of Bukhara",
+        "method": "name",
+        "iou": 0.0696,
+        "coverage": 0.1464
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 271365
+    },
+    {
+      "name": "Khanate of Kalat",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 244002,
+      "cells": 355,
+      "match": {
+        "dataset": "ohm",
+        "name": "Khanate of Kalat",
+        "method": "name",
+        "iou": 0.2284,
+        "coverage": 0.3577
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 188268
+    },
+    {
+      "name": "Khanate of Khiva",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "central-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 252026,
+      "cells": 431,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Khanate of Khiva",
+        "method": "name",
+        "iou": 0.3205,
+        "coverage": 0.9629
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 171261
+    },
+    {
+      "name": "Khanate of Kokand",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "central-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 159495,
+      "cells": 270,
+      "match": {
+        "dataset": "ohm",
+        "name": "خان‌نشین خوقند",
+        "method": "name",
+        "iou": 0.4392,
+        "coverage": 0.6148
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 89452
+    },
+    {
+      "name": "Khasso",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 18336,
+      "cells": 24,
+      "match": {
+        "dataset": "ohm",
+        "name": "Boundou",
+        "method": "geometry",
+        "iou": 0.0208,
+        "coverage": 0.0417
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 17954
+    },
+    {
+      "name": "Kingdom of Champasak",
+      "kind": "vassal",
+      "group": "siamese",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 36058,
+      "cells": 50,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Champasak",
+        "method": "name",
+        "iou": 0.2927,
+        "coverage": 0.48
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 25504
+    },
+    {
+      "name": "Kingdom of Dahomey",
+      "kind": "tributary",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 22518,
+      "cells": 30,
+      "match": {
+        "dataset": "ohm",
+        "name": "Danhɔmɛ",
+        "method": "geometry",
+        "iou": 0.375,
+        "coverage": 0.5
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 14074
+    },
+    {
+      "name": "Kingdom of Etruria",
+      "kind": "client",
+      "group": "french",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 16316,
+      "cells": 28,
+      "match": {
+        "dataset": "ohm",
+        "name": "Kingdom of Etruria",
+        "method": "name",
+        "iou": 0.4348,
+        "coverage": 0.7143
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 9222
+    },
+    {
+      "name": "Kingdom of Hawaiʻi",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "oceania",
+      "geometrySource": "authored polys",
+      "areaKm2": 22656,
+      "cells": 18,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Hawaï'i",
+        "method": "name",
+        "iou": 0.5833,
+        "coverage": 0.7778
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 9440
+    },
+    {
+      "name": "Kingdom of Imereti",
+      "kind": "vassal",
+      "group": "russian",
+      "region": "mena",
+      "geometrySource": "authored polys",
+      "areaKm2": 19727,
+      "cells": 32,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Imereti",
+        "method": "name",
+        "iou": 0.2895,
+        "coverage": 0.3438
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 14016
+    },
+    {
+      "name": "Kingdom of Kaffa",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 33397,
+      "cells": 43,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 33397
+    },
+    {
+      "name": "Kingdom of Kauaʻi & Niʻihau",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "oceania",
+      "geometrySource": "authored polys",
+      "areaKm2": 2009,
+      "cells": 1,
+      "match": {
+        "dataset": "ohm",
+        "name": "Ke Aupuni Hawaiʻi",
+        "method": "geometry",
+        "iou": 0.0385,
+        "coverage": 1
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 1932
+    },
+    {
+      "name": "Kingdom of Luang Prabang",
+      "kind": "vassal",
+      "group": "siamese",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 49356,
+      "cells": 67,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Luang Phrabang",
+        "method": "name",
+        "iou": 0.314,
+        "coverage": 0.9701
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 33858
+    },
+    {
+      "name": "Kingdom of Mysore",
+      "kind": "client",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 39003,
+      "cells": 51,
+      "match": {
+        "dataset": "ohm",
+        "name": "Kingdom of Coorg",
+        "method": "geometry",
+        "iou": 0.098,
+        "coverage": 0.098
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 35179
+    },
+    {
+      "name": "Kingdom of Naples",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 76791,
+      "cells": 110,
+      "match": {
+        "dataset": "ohm",
+        "name": "Regno di Napoli",
+        "method": "name",
+        "iou": 0.7698,
+        "coverage": 0.9727
+      },
+      "flags": [],
+      "score": 17679
+    },
+    {
+      "name": "Kingdom of Nepal",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 156668,
+      "cells": 232,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Nepal",
+        "method": "name",
+        "iou": 0.6758,
+        "coverage": 0.8534
+      },
+      "flags": [],
+      "score": 50797
+    },
+    {
+      "name": "Kingdom of Sardinia",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 31367,
+      "cells": 39,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Sardinia",
+        "method": "name",
+        "iou": 1,
+        "coverage": 1
+      },
+      "flags": [],
+      "score": 0
+    },
+    {
+      "name": "Kingdom of Sicily",
+      "kind": "sovereign",
+      "group": "british",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 36714,
+      "cells": 44,
+      "match": {
+        "dataset": "ohm",
+        "name": "Regno di Sicilia",
+        "method": "geometry",
+        "iou": 0.9773,
+        "coverage": 0.9773
+      },
+      "flags": [],
+      "score": 834
+    },
+    {
+      "name": "Kingdom of Sikkim",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 7309,
+      "cells": 10,
+      "match": {
+        "dataset": "ohm",
+        "name": "འབྲུག་རྒྱལ་ཁབ།",
+        "method": "geometry",
+        "iou": 0.0238,
+        "coverage": 0.2
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 7134
+    },
+    {
+      "name": "Kingdom of Tahiti",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "oceania",
+      "geometrySource": "authored polys",
+      "areaKm2": 4913,
+      "cells": 0,
+      "match": null,
+      "flags": [
+        "no-match",
+        "below-grid"
+      ],
+      "score": 4913
+    },
+    {
+      "name": "Kingdom of Travancore",
+      "kind": "client",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 27052,
+      "cells": 24,
+      "match": {
+        "dataset": "ohm",
+        "name": "Company Raj",
+        "method": "geometry",
+        "iou": 0.018,
+        "coverage": 0.875
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 26565
+    },
+    {
+      "name": "Kingdom of Vientiane",
+      "kind": "vassal",
+      "group": "siamese",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 74219,
+      "cells": 101,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Vientiane",
+        "method": "name",
+        "iou": 0.3796,
+        "coverage": 0.9208
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 46046
+    },
+    {
+      "name": "Konbaung Burma",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "southeast-asia",
+      "geometrySource": "modern countries union",
+      "areaKm2": 681309,
+      "cells": 951,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Konbaung Dynasty",
+        "method": "name",
+        "iou": 0.9394,
+        "coverage": 0.9611
+      },
+      "flags": [],
+      "score": 41313
+    },
+    {
+      "name": "Kong Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 64631,
+      "cells": 84,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 64631
+    },
+    {
+      "name": "Kongo Kingdom",
+      "kind": "partitioned",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 97081,
+      "cells": 125,
+      "match": {
+        "dataset": "ohm",
+        "name": "Kingdom of Kongo",
+        "method": "name",
+        "iou": 0.3444,
+        "coverage": 0.496
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 63642
+    },
+    {
+      "name": "Kuba Kingdom",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 77851,
+      "cells": 102,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 77851
+    },
+    {
+      "name": "Ligurian Republic",
+      "kind": "client",
+      "group": "french",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 9817,
+      "cells": 12,
+      "match": {
+        "dataset": "ohm",
+        "name": "Repubblica Ligure",
+        "method": "name",
+        "iou": 0.6667,
+        "coverage": 0.8333
+      },
+      "flags": [],
+      "score": 3272
+    },
+    {
+      "name": "Loango",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 48121,
+      "cells": 62,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 48121
+    },
+    {
+      "name": "Lower Canada",
+      "kind": "colony",
+      "group": "british",
+      "region": "north-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 328418,
+      "cells": 581,
+      "match": {
+        "dataset": "ohm",
+        "name": "Province of Lower Canada",
+        "method": "name",
+        "iou": 0.2521,
+        "coverage": 0.8365
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 245632
+    },
+    {
+      "name": "Lozi (Luyana) kingdom",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 148405,
+      "cells": 199,
+      "match": {
+        "dataset": "ohm",
+        "name": "Capitania-Geral de Moçambique, Sofala e Rios de Sena",
+        "method": "geometry",
+        "iou": 0.0227,
+        "coverage": 0.1407
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 145041
+    },
+    {
+      "name": "Luba Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 167331,
+      "cells": 222,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 167331
+    },
+    {
+      "name": "Lunda Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 255401,
+      "cells": 333,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 255401
+    },
+    {
+      "name": "Madras Presidency (East India Company)",
+      "kind": "company",
+      "group": "british",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 626998,
+      "cells": 816,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "British East India Company",
+        "method": "geometry",
+        "iou": 0.3872,
+        "coverage": 0.8603
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 384222
+    },
+    {
+      "name": "Majeerteen & Warsangali sultanates",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 119529,
+      "cells": 146,
+      "match": {
+        "dataset": "ohm",
+        "name": "𐒈𐒚𐒐𐒆𐒖𐒒𐒖𐒆𐒆𐒖 𐒑𐒖𐒃𐒜𐒇𐒂𐒜𐒒",
+        "method": "geometry",
+        "iou": 0.2381,
+        "coverage": 0.3767
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 91070
+    },
+    {
+      "name": "Mandara & Kotoko states",
+      "kind": "vassal",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 47676,
+      "cells": 65,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Bornu Empire",
+        "method": "geometry",
+        "iou": 0.1441,
+        "coverage": 1
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 40804
+    },
+    {
+      "name": "Manipur (Meitei kingdom)",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 46713,
+      "cells": 67,
+      "match": {
+        "dataset": "ohm",
+        "name": "Manipur Kingdom",
+        "method": "geometry",
+        "iou": 0.4493,
+        "coverage": 0.4627
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 25726
+    },
+    {
+      "name": "Maratha Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 720240,
+      "cells": 982,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Maratha Empire",
+        "method": "name",
+        "iou": 0.5653,
+        "coverage": 0.9348
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 313109
+    },
+    {
+      "name": "Martinique",
+      "kind": "colony",
+      "group": "french",
+      "region": "latin-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 2035,
+      "cells": 0,
+      "match": null,
+      "flags": [
+        "no-match",
+        "below-grid"
+      ],
+      "score": 2035
+    },
+    {
+      "name": "Matsumae domain",
+      "kind": "vassal",
+      "group": "japanese",
+      "region": "east-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 26421,
+      "cells": 25,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Tokugawa Shogunate",
+        "method": "geometry",
+        "iou": 0.0314,
+        "coverage": 0.68
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 25591
+    },
+    {
+      "name": "Merina Kingdom",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 49077,
+      "cells": 70,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Merina Kingdom",
+        "method": "name",
+        "iou": 0.4359,
+        "coverage": 0.9714
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 27684
+    },
+    {
+      "name": "Moldavia",
+      "kind": "vassal",
+      "group": "ottoman",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 92000,
+      "cells": 177,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Principality of Moldavia",
+        "method": "name",
+        "iou": 0.6455,
+        "coverage": 0.6893
+      },
+      "flags": [],
+      "score": 32614
+    },
+    {
+      "name": "Mombasa (Mazrui)",
+      "kind": "contested",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 1600,
+      "cells": 2,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Oman",
+        "method": "geometry",
+        "iou": 0.0076,
+        "coverage": 0.5
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 1587
+    },
+    {
+      "name": "Moorish emirates of Adrar & Tagant",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 86279,
+      "cells": 116,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 86279
+    },
+    {
+      "name": "Morocco",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 510322,
+      "cells": 760,
+      "match": {
+        "dataset": "ohm",
+        "name": "السلطنة الشريفة",
+        "method": "name",
+        "iou": 0.7776,
+        "coverage": 0.7776
+      },
+      "flags": [],
+      "score": 113479
+    },
+    {
+      "name": "Mossi kingdoms",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 108177,
+      "cells": 143,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 108177
+    },
+    {
+      "name": "Mthethwa Paramountcy",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 38425,
+      "cells": 53,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 38425
+    },
+    {
+      "name": "Mughal Empire",
+      "kind": "client",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 12542,
+      "cells": 18,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Mughal Empire",
+        "method": "name",
+        "iou": 0.0232,
+        "coverage": 0.6667
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 12251
+    },
+    {
+      "name": "Mutapa remnant",
+      "kind": "vassal",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 75464,
+      "cells": 104,
+      "match": {
+        "dataset": "ohm",
+        "name": "Capitania-Geral de Moçambique, Sofala e Rios de Sena",
+        "method": "geometry",
+        "iou": 0.0121,
+        "coverage": 0.1346
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 74548
+    },
+    {
+      "name": "Ndwandwe",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 13753,
+      "cells": 20,
+      "match": {
+        "dataset": "ohm",
+        "name": "Capitania-Geral de Moçambique, Sofala e Rios de Sena",
+        "method": "geometry",
+        "iou": 0.0009,
+        "coverage": 0.05
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 13740
+    },
+    {
+      "name": "New Brunswick",
+      "kind": "colony",
+      "group": "british",
+      "region": "north-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 77743,
+      "cells": 126,
+      "match": {
+        "dataset": "ohm",
+        "name": "Colony of New Brunswick",
+        "method": "name",
+        "iou": 0.6319,
+        "coverage": 0.9127
+      },
+      "flags": [],
+      "score": 28620
+    },
+    {
+      "name": "New Granada",
+      "kind": "colony",
+      "group": "spanish",
+      "region": "latin-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 2941805,
+      "cells": 3707,
+      "match": {
+        "dataset": "ohm",
+        "name": "Virreinato de la Nueva Granada",
+        "method": "name",
+        "iou": 0.6051,
+        "coverage": 0.6312
+      },
+      "flags": [],
+      "score": 1161659
+    },
+    {
+      "name": "New South Wales",
+      "kind": "colony",
+      "group": "british",
+      "region": "oceania",
+      "geometrySource": "authored polys",
+      "areaKm2": 4019638,
+      "cells": 5248,
+      "match": {
+        "dataset": "ohm",
+        "name": "Colony of New South Wales",
+        "method": "name",
+        "iou": 0.9218,
+        "coverage": 0.9992
+      },
+      "flags": [],
+      "score": 314421
+    },
+    {
+      "name": "New Spain",
+      "kind": "colony",
+      "group": "spanish",
+      "region": "latin-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 6144467,
+      "cells": 6749,
+      "match": {
+        "dataset": "ohm",
+        "name": "Nueva España",
+        "method": "name",
+        "iou": 0.8024,
+        "coverage": 0.9582
+      },
+      "flags": [],
+      "score": 1214409
+    },
+    {
+      "name": "Newfoundland",
+      "kind": "colony",
+      "group": "british",
+      "region": "north-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 328956,
+      "cells": 549,
+      "match": {
+        "dataset": "ohm",
+        "name": "Newfoundland Colony",
+        "method": "name",
+        "iou": 0.3663,
+        "coverage": 0.3843
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 208453
+    },
+    {
+      "name": "Ngoyo & Kakongo",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 15394,
+      "cells": 22,
+      "match": {
+        "dataset": "ohm",
+        "name": "Kingdom of Kakongo",
+        "method": "geometry",
+        "iou": 0.24,
+        "coverage": 0.2727
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 11700
+    },
+    {
+      "name": "Nguyễn Vietnam",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "southeast-asia",
+      "geometrySource": "modern countries union",
+      "areaKm2": 337129,
+      "cells": 459,
+      "match": {
+        "dataset": "ohm",
+        "name": "大越",
+        "method": "name",
+        "iou": 0.6737,
+        "coverage": 0.7603
+      },
+      "flags": [],
+      "score": 109990
+    },
+    {
+      "name": "Ngwane (proto-Swazi)",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 24717,
+      "cells": 36,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 24717
+    },
+    {
+      "name": "Nova Scotia",
+      "kind": "colony",
+      "group": "british",
+      "region": "north-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 73077,
+      "cells": 98,
+      "match": {
+        "dataset": "ohm",
+        "name": "Colony of Nova Scotia",
+        "method": "name",
+        "iou": 0.6435,
+        "coverage": 0.7551
+      },
+      "flags": [],
+      "score": 26053
+    },
+    {
+      "name": "Nupe",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 28273,
+      "cells": 38,
+      "match": {
+        "dataset": "ohm",
+        "name": "دولة الخلافة في بلاد السودان",
+        "method": "geometry",
+        "iou": 0.0642,
+        "coverage": 0.8684
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 26458
+    },
+    {
+      "name": "Omani Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "mena",
+      "geometrySource": "countries union + authored polys",
+      "areaKm2": 397504,
+      "cells": 430,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Oman",
+        "method": "name",
+        "iou": 0.2227,
+        "coverage": 0.2372
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 308977
+    },
+    {
+      "name": "Ottoman Egypt",
+      "kind": "colony",
+      "group": "ottoman",
+      "region": "mena",
+      "geometrySource": "authored polys",
+      "areaKm2": 1129893,
+      "cells": 1577,
+      "match": {
+        "dataset": "ohm",
+        "name": "دولتْ علیّه عثمانیّه",
+        "method": "geometry",
+        "iou": 0.1782,
+        "coverage": 0.7831
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 928563
+    },
+    {
+      "name": "Ottoman Empire",
+      "kind": "sovereign",
+      "group": "ottoman",
+      "region": "mena",
+      "geometrySource": "countries union + authored polys",
+      "areaKm2": 2368246,
+      "cells": 3268,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Ottoman Empire",
+        "method": "name",
+        "iou": 0.5946,
+        "coverage": 0.8501
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 960072
+    },
+    {
+      "name": "Oyo Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 104727,
+      "cells": 137,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Oyo Empire",
+        "method": "name",
+        "iou": 0.3125,
+        "coverage": 0.438
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 72000
+    },
+    {
+      "name": "Papal States",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 50569,
+      "cells": 87,
+      "match": {
+        "dataset": "ohm",
+        "name": "Status Ecclesiasticus",
+        "method": "name",
+        "iou": 0.6136,
+        "coverage": 0.6207
+      },
+      "flags": [],
+      "score": 19538
+    },
+    {
+      "name": "Peru",
+      "kind": "colony",
+      "group": "spanish",
+      "region": "latin-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 973661,
+      "cells": 1271,
+      "match": {
+        "dataset": "ohm",
+        "name": "Virreinato del Perú",
+        "method": "name",
+        "iou": 0.2399,
+        "coverage": 0.9646
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 740104
+    },
+    {
+      "name": "Portugal",
+      "kind": "sovereign",
+      "group": "portuguese",
+      "region": "europe",
+      "geometrySource": "modern countries union",
+      "areaKm2": 93318,
+      "cells": 159,
+      "match": {
+        "dataset": "ohm",
+        "name": "Reino de Portugal",
+        "method": "name",
+        "iou": 0.908,
+        "coverage": 0.9308
+      },
+      "flags": [],
+      "score": 8588
+    },
+    {
+      "name": "Portuguese Angola",
+      "kind": "colony",
+      "group": "portuguese",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 206086,
+      "cells": 249,
+      "match": {
+        "dataset": "ohm",
+        "name": "África Ocidental Portuguesa",
+        "method": "name",
+        "iou": 0.5346,
+        "coverage": 0.992
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 95906
+    },
+    {
+      "name": "Portuguese East Timor",
+      "kind": "colony",
+      "group": "portuguese",
+      "region": "southeast-asia",
+      "geometrySource": "modern countries union",
+      "areaKm2": 14788,
+      "cells": 19,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Portuguese Colonies",
+        "method": "geometry",
+        "iou": 0.6207,
+        "coverage": 0.9474
+      },
+      "flags": [],
+      "score": 5609
+    },
+    {
+      "name": "Portuguese Mozambique",
+      "kind": "colony",
+      "group": "portuguese",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 307454,
+      "cells": 404,
+      "match": {
+        "dataset": "ohm",
+        "name": "Capitania-Geral de Moçambique, Sofala e Rios de Sena",
+        "method": "name",
+        "iou": 0.337,
+        "coverage": 0.9158
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 203849
+    },
+    {
+      "name": "Prussia",
+      "kind": "sovereign",
+      "group": "german",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 380831,
+      "cells": 774,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Prussia",
+        "method": "name",
+        "iou": 0.6643,
+        "coverage": 0.739
+      },
+      "flags": [],
+      "score": 127828
+    },
+    {
+      "name": "Qajar Persia",
+      "kind": "sovereign",
+      "group": "persian",
+      "region": "mena",
+      "geometrySource": "modern countries union",
+      "areaKm2": 1618519,
+      "cells": 2491,
+      "match": {
+        "dataset": "ohm",
+        "name": "Iran",
+        "method": "name",
+        "iou": 0.8679,
+        "coverage": 0.994
+      },
+      "flags": [],
+      "score": 213874
+    },
+    {
+      "name": "Qing Empire",
+      "kind": "sovereign",
+      "group": "qing",
+      "region": "east-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 10762399,
+      "cells": 18271,
+      "match": {
+        "dataset": "ohm",
+        "name": "大淸 ᡩᠠᡳ᠌ᠴᡳᠩ ᡤᡠᡵᡠᠨ",
+        "method": "name",
+        "iou": 0.7838,
+        "coverage": 0.9788
+      },
+      "flags": [],
+      "score": 2326814
+    },
+    {
+      "name": "Rajput states",
+      "kind": "client",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 281431,
+      "cells": 408,
+      "match": {
+        "dataset": "ohm",
+        "name": "Rajputana",
+        "method": "geometry",
+        "iou": 0.5254,
+        "coverage": 0.7598
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 133561
+    },
+    {
+      "name": "Regency of Algiers",
+      "kind": "vassal",
+      "group": "ottoman",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 1057971,
+      "cells": 1598,
+      "match": {
+        "dataset": "ohm",
+        "name": "دولة الجزائر",
+        "method": "name",
+        "iou": 0.4388,
+        "coverage": 0.4418
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 593753
+    },
+    {
+      "name": "Regency of Tripoli",
+      "kind": "vassal",
+      "group": "ottoman",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 1074687,
+      "cells": 1574,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Karamanli Dynasty",
+        "method": "name",
+        "iou": 0.0673,
+        "coverage": 0.0673
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 1002312
+    },
+    {
+      "name": "Regency of Tunis",
+      "kind": "vassal",
+      "group": "ottoman",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 86861,
+      "cells": 135,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Beylik of Tunis",
+        "method": "name",
+        "iou": 0.8299,
+        "coverage": 0.9037
+      },
+      "flags": [],
+      "score": 14772
+    },
+    {
+      "name": "Republic of Ragusa",
+      "kind": "vassal",
+      "group": "ottoman",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 4307,
+      "cells": 7,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Republic of Ragusa",
+        "method": "name",
+        "iou": 0.4286,
+        "coverage": 0.4286
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 2461
+    },
+    {
+      "name": "Rhodanic Republic (Valais)",
+      "kind": "client",
+      "group": "french",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 7489,
+      "cells": 13,
+      "match": {
+        "dataset": "ohm",
+        "name": "République du Valais",
+        "method": "geometry",
+        "iou": 0.4667,
+        "coverage": 0.5385
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 3994
+    },
+    {
+      "name": "Río de la Plata",
+      "kind": "colony",
+      "group": "spanish",
+      "region": "latin-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 5019867,
+      "cells": 7552,
+      "match": {
+        "dataset": "ohm",
+        "name": "Virreinato del Río de la Plata",
+        "method": "name",
+        "iou": 0.6323,
+        "coverage": 0.6976
+      },
+      "flags": [],
+      "score": 1846000
+    },
+    {
+      "name": "Rozvi Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 233940,
+      "cells": 322,
+      "match": {
+        "dataset": "ohm",
+        "name": "Capitania-Geral de Moçambique, Sofala e Rios de Sena",
+        "method": "geometry",
+        "iou": 0.0073,
+        "coverage": 0.0311
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 232240
+    },
+    {
+      "name": "Rupert's Land",
+      "kind": "company",
+      "group": "british",
+      "region": "north-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 483258,
+      "cells": 2519,
+      "match": {
+        "dataset": "ohm",
+        "name": "Rupert's Land",
+        "method": "name",
+        "iou": 0.2446,
+        "coverage": 0.9532
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 365064
+    },
+    {
+      "name": "Russian America",
+      "kind": "company",
+      "group": "russian",
+      "region": "arctic",
+      "geometrySource": "authored polys",
+      "areaKm2": 2090983,
+      "cells": 3788,
+      "match": {
+        "dataset": "ohm",
+        "name": "Русская Америка",
+        "method": "name",
+        "iou": 0.8339,
+        "coverage": 0.9995
+      },
+      "flags": [],
+      "score": 347269
+    },
+    {
+      "name": "Russian Empire",
+      "kind": "sovereign",
+      "group": "russian",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 16725365,
+      "cells": 43240,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Russian Empire",
+        "method": "name",
+        "iou": 0.9072,
+        "coverage": 0.9758
+      },
+      "flags": [],
+      "score": 1551415
+    },
+    {
+      "name": "Russian Transcaucasia",
+      "kind": "colony",
+      "group": "russian",
+      "region": "mena",
+      "geometrySource": "authored polys",
+      "areaKm2": 118515,
+      "cells": 165,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Imereti",
+        "method": "geometry",
+        "iou": 0.103,
+        "coverage": 0.103
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 106304
+    },
+    {
+      "name": "Rwanda",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 40038,
+      "cells": 53,
+      "match": {
+        "dataset": "ohm",
+        "name": "Ubwami bw'u Rwanda",
+        "method": "geometry",
+        "iou": 0.6349,
+        "coverage": 0.7547
+      },
+      "flags": [],
+      "score": 14617
+    },
+    {
+      "name": "Ryukyu Kingdom",
+      "kind": "tributary",
+      "group": "japanese",
+      "region": "east-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 54485,
+      "cells": 0,
+      "match": null,
+      "flags": [
+        "no-match",
+        "below-grid"
+      ],
+      "score": 54485
+    },
+    {
+      "name": "Sakalava kingdom of Boina",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 37286,
+      "cells": 5,
+      "match": {
+        "dataset": "ohm",
+        "name": "Fanjakan'Imerina",
+        "method": "geometry",
+        "iou": 0.0062,
+        "coverage": 1
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 37055
+    },
+    {
+      "name": "Sakalava kingdom of Menabe",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 92566,
+      "cells": 79,
+      "match": {
+        "dataset": "ohm",
+        "name": "Fanjakan'Imerina",
+        "method": "geometry",
+        "iou": 0.0964,
+        "coverage": 0.9873
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 83641
+    },
+    {
+      "name": "Santo Domingo",
+      "kind": "colony",
+      "group": "french",
+      "region": "latin-america",
+      "geometrySource": "modern countries union",
+      "areaKm2": 48260,
+      "cells": 69,
+      "match": {
+        "dataset": "ohm",
+        "name": "Empire d'Haïti",
+        "method": "geometry",
+        "iou": 0.6571,
+        "coverage": 1
+      },
+      "flags": [],
+      "score": 16546
+    },
+    {
+      "name": "Shambaa (Usambara)",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 11404,
+      "cells": 16,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 11404
+    },
+    {
+      "name": "Siam",
+      "kind": "sovereign",
+      "group": "siamese",
+      "region": "southeast-asia",
+      "geometrySource": "modern countries union",
+      "areaKm2": 511939,
+      "cells": 677,
+      "match": {
+        "dataset": "ohm",
+        "name": "Rattanakosin Kingdom Mandala",
+        "method": "name",
+        "iou": 0.59,
+        "coverage": 0.9439
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 209881
+    },
+    {
+      "name": "Sikh Empire",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 180062,
+      "cells": 277,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sikh Empire",
+        "method": "name",
+        "iou": 0.2822,
+        "coverage": 0.2924
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 129243
+    },
+    {
+      "name": "Sindh (Talpur amirs)",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 205445,
+      "cells": 299,
+      "match": {
+        "dataset": "ohm",
+        "name": "استان سند",
+        "method": "geometry",
+        "iou": 0.6141,
+        "coverage": 0.6388
+      },
+      "flags": [],
+      "score": 79272
+    },
+    {
+      "name": "Sokoto Caliphate (nascent)",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 23652,
+      "cells": 32,
+      "match": {
+        "dataset": "ohm",
+        "name": "دولة الخلافة في بلاد السودان",
+        "method": "geometry",
+        "iou": 0.0093,
+        "coverage": 0.1563
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 23432
+    },
+    {
+      "name": "Spain",
+      "kind": "sovereign",
+      "group": "spanish",
+      "region": "europe",
+      "geometrySource": "modern countries union",
+      "areaKm2": 501719,
+      "cells": 851,
+      "match": {
+        "dataset": "ohm",
+        "name": "España",
+        "method": "name",
+        "iou": 0.9756,
+        "coverage": 0.9847
+      },
+      "flags": [],
+      "score": 12266
+    },
+    {
+      "name": "Spanish Florida",
+      "kind": "colony",
+      "group": "spanish",
+      "region": "north-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 139461,
+      "cells": 121,
+      "match": {
+        "dataset": "ohm",
+        "name": "Nueva España",
+        "method": "geometry",
+        "iou": 0.0156,
+        "coverage": 1
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 137291
+    },
+    {
+      "name": "Spanish Philippines",
+      "kind": "colony",
+      "group": "spanish",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 398022,
+      "cells": 218,
+      "match": {
+        "dataset": "ohm",
+        "name": "Filipinas españolas",
+        "method": "geometry",
+        "iou": 0.6895,
+        "coverage": 0.9679
+      },
+      "flags": [],
+      "score": 123569
+    },
+    {
+      "name": "Sultanate of Banjarmasin",
+      "kind": "vassal",
+      "group": "dutch",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 53314,
+      "cells": 5,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Banjar",
+        "method": "geometry",
+        "iou": 0.06,
+        "coverage": 0.6
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 50115
+    },
+    {
+      "name": "Sultanate of Banten",
+      "kind": "vassal",
+      "group": "dutch",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 11006,
+      "cells": 4,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Banten",
+        "method": "name",
+        "iou": 0.0141,
+        "coverage": 0.25
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 10851
+    },
+    {
+      "name": "Sultanate of Kedah",
+      "kind": "tributary",
+      "group": "siamese",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 23619,
+      "cells": 18,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Kedah",
+        "method": "name",
+        "iou": 0.7222,
+        "coverage": 0.7222
+      },
+      "flags": [],
+      "score": 6561
+    },
+    {
+      "name": "Sultanate of Kelantan",
+      "kind": "tributary",
+      "group": "siamese",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 22883,
+      "cells": 27,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kelantan",
+        "method": "name",
+        "iou": 0.4074,
+        "coverage": 0.4074
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 13561
+    },
+    {
+      "name": "Sultanate of Palembang",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 106932,
+      "cells": 109,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Palembang",
+        "method": "name",
+        "iou": 0.1187,
+        "coverage": 0.1743
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 94234
+    },
+    {
+      "name": "Sultanate of Patani",
+      "kind": "tributary",
+      "group": "siamese",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 19846,
+      "cells": 21,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Rattanakosin Kingdom",
+        "method": "geometry",
+        "iou": 0.0337,
+        "coverage": 0.9048
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 19177
+    },
+    {
+      "name": "Sultanate of Perak",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 35493,
+      "cells": 18,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Perak",
+        "method": "name",
+        "iou": 0.3824,
+        "coverage": 0.7222
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 21922
+    },
+    {
+      "name": "Sultanate of Pontianak",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 72562,
+      "cells": 37,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Pontianak Kadriyah Sultanate",
+        "method": "name",
+        "iou": 0.1351,
+        "coverage": 0.1351
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 62757
+    },
+    {
+      "name": "Sultanate of Selangor",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 23951,
+      "cells": 18,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Selangor",
+        "method": "name",
+        "iou": 0.6667,
+        "coverage": 0.6667
+      },
+      "flags": [],
+      "score": 7984
+    },
+    {
+      "name": "Sultanate of Sulu",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 48186,
+      "cells": 12,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Sulu",
+        "method": "name",
+        "iou": 0.1481,
+        "coverage": 1
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 41047
+    },
+    {
+      "name": "Sultanate of Terengganu",
+      "kind": "tributary",
+      "group": "siamese",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 21984,
+      "cells": 23,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultanate of Terengganu",
+        "method": "name",
+        "iou": 0.4815,
+        "coverage": 0.5652
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 11399
+    },
+    {
+      "name": "Sultanate of Yogyakarta",
+      "kind": "vassal",
+      "group": "dutch",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 11392,
+      "cells": 12,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Sultan of Yogyakarta",
+        "method": "name",
+        "iou": 0.25,
+        "coverage": 0.25
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 8544
+    },
+    {
+      "name": "Sunanate of Surakarta",
+      "kind": "vassal",
+      "group": "dutch",
+      "region": "southeast-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 18584,
+      "cells": 23,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Surakarta Sunanate",
+        "method": "name",
+        "iou": 0.2174,
+        "coverage": 0.2174
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 14544
+    },
+    {
+      "name": "Suriname",
+      "kind": "colony",
+      "group": "dutch",
+      "region": "latin-america",
+      "geometrySource": "modern countries union",
+      "areaKm2": 144945,
+      "cells": 190,
+      "match": {
+        "dataset": "ohm",
+        "name": "Suriname",
+        "method": "name",
+        "iou": 0.9792,
+        "coverage": 0.9895
+      },
+      "flags": [],
+      "score": 3020
+    },
+    {
+      "name": "Sweden",
+      "kind": "sovereign",
+      "group": "swedish",
+      "region": "europe",
+      "geometrySource": "countries union + authored polys",
+      "areaKm2": 794581,
+      "cells": 2291,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Kingdom of Sweden",
+        "method": "name",
+        "iou": 0.9511,
+        "coverage": 0.9598
+      },
+      "flags": [],
+      "score": 38835
+    },
+    {
+      "name": "Swiss Confederation",
+      "kind": "client",
+      "group": "french",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 35824,
+      "cells": 68,
+      "match": {
+        "dataset": "ohm",
+        "name": "Schweizerische Eidgenossenschaft",
+        "method": "name",
+        "iou": 0.7143,
+        "coverage": 0.8088
+      },
+      "flags": [],
+      "score": 10235
+    },
+    {
+      "name": "Tibet",
+      "kind": "client",
+      "group": "qing",
+      "region": "south-asia",
+      "geometrySource": "authored polys",
+      "areaKm2": 1166318,
+      "cells": 1787,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Qing Dynasty",
+        "method": "geometry",
+        "iou": 0.083,
+        "coverage": 0.9843
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 1069565
+    },
+    {
+      "name": "Tio (Makoko)",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 96599,
+      "cells": 126,
+      "match": null,
+      "flags": [
+        "no-match"
+      ],
+      "score": 96599
+    },
+    {
+      "name": "Tokugawa Japan",
+      "kind": "sovereign",
+      "group": "japanese",
+      "region": "east-asia",
+      "geometrySource": "modern countries union",
+      "areaKm2": 404393,
+      "cells": 658,
+      "match": {
+        "dataset": "ohm",
+        "name": "江戸幕府",
+        "method": "name",
+        "iou": 0.965,
+        "coverage": 0.965
+      },
+      "flags": [],
+      "score": 14135
+    },
+    {
+      "name": "Tonga",
+      "kind": "contested",
+      "group": "local",
+      "region": "oceania",
+      "geometrySource": "authored polys",
+      "areaKm2": 39746,
+      "cells": 0,
+      "match": null,
+      "flags": [
+        "no-match",
+        "below-grid"
+      ],
+      "score": 39746
+    },
+    {
+      "name": "Trinidad and Tobago",
+      "kind": "colony",
+      "group": "british",
+      "region": "latin-america",
+      "geometrySource": "modern countries union",
+      "areaKm2": 7764,
+      "cells": 11,
+      "match": {
+        "dataset": "ohm",
+        "name": "Colony of Trinidad",
+        "method": "name",
+        "iou": 0.9091,
+        "coverage": 0.9091
+      },
+      "flags": [],
+      "score": 706
+    },
+    {
+      "name": "United Kingdom",
+      "kind": "sovereign",
+      "group": "british",
+      "region": "europe",
+      "geometrySource": "modern countries union",
+      "areaKm2": 307193,
+      "cells": 673,
+      "match": {
+        "dataset": "ohm",
+        "name": "United Kingdom of Great Britain and Ireland",
+        "method": "name",
+        "iou": 0.9881,
+        "coverage": 0.9881
+      },
+      "flags": [],
+      "score": 3652
+    },
+    {
+      "name": "United States",
+      "kind": "sovereign",
+      "group": "usa",
+      "region": "north-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 4930674,
+      "cells": 8130,
+      "match": {
+        "dataset": "ohm",
+        "name": "United States",
+        "method": "name",
+        "iou": 0.8608,
+        "coverage": 0.9341
+      },
+      "flags": [],
+      "score": 686337
+    },
+    {
+      "name": "Upper Canada",
+      "kind": "colony",
+      "group": "british",
+      "region": "north-america",
+      "geometrySource": "authored polys",
+      "areaKm2": 186249,
+      "cells": 347,
+      "match": {
+        "dataset": "ohm",
+        "name": "Province of Upper Canada",
+        "method": "name",
+        "iou": 0.3023,
+        "coverage": 0.7291
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 129952
+    },
+    {
+      "name": "Wadai Sultanate",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 151881,
+      "cells": 204,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Wadai Empire",
+        "method": "name",
+        "iou": 0.3474,
+        "coverage": 0.7255
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 99115
+    },
+    {
+      "name": "Wallachia",
+      "kind": "vassal",
+      "group": "ottoman",
+      "region": "europe",
+      "geometrySource": "authored polys",
+      "areaKm2": 83242,
+      "cells": 153,
+      "match": {
+        "dataset": "cliopatria",
+        "name": "Principality of Wallachia",
+        "method": "name",
+        "iou": 0.8516,
+        "coverage": 0.8627
+      },
+      "flags": [],
+      "score": 12352
+    },
+    {
+      "name": "Wolof states",
+      "kind": "sovereign",
+      "group": "local",
+      "region": "africa",
+      "geometrySource": "authored polys",
+      "areaKm2": 59766,
+      "cells": 70,
+      "match": {
+        "dataset": "ohm",
+        "name": "Kajoor",
+        "method": "geometry",
+        "iou": 0.2571,
+        "coverage": 0.2571
+      },
+      "flags": [
+        "iou<0.6"
+      ],
+      "score": 44398
+    }
+  ],
+  "unmatchedPolities": [
+    "Martinique",
+    "Guadeloupe",
+    "Ryukyu Kingdom",
+    "Kingdom of Tahiti",
+    "Tonga",
+    "Canary Islands",
+    "Emirate of Brakna",
+    "Moorish emirates of Adrar & Tagant",
+    "Imamate of Futa Jallon",
+    "Kaarta",
+    "Kong Empire",
+    "Mossi kingdoms",
+    "Dagbon",
+    "Benin Empire",
+    "Borgu (Bariba) states",
+    "Igala",
+    "Kingdom of Kaffa",
+    "Emirate of Harar",
+    "Geledi Sultanate",
+    "Buganda",
+    "Bunyoro-Kitara",
+    "Shambaa (Usambara)",
+    "Loango",
+    "Tio (Makoko)",
+    "Luba Empire",
+    "Lunda Empire",
+    "Kuba Kingdom",
+    "Kazembe (Lunda-Chitapangwa)",
+    "Mthethwa Paramountcy",
+    "Ngwane (proto-Swazi)",
+    "Antarctica"
+  ],
+  "unmatchedReferenceFeatures": [
+    {
+      "dataset": "cliopatria",
+      "name": "Sultanate of Maguindanao"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "Sultanate of Sambas"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "Sultanate of Jambi"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "Principality of Liechtenstein"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "Sultanate of Kutai Kartanegara"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "Danish Gold Coast"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "Emirate of Kuwait"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "Dutch Gold Coast"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "Septinsular Republic"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "French India"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "British Cape Colony"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "Danish India"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "British Empire"
+    },
+    {
+      "dataset": "cliopatria",
+      "name": "House of Khalifa"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Gibraltar"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Isle of Man"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Dansk Vestindien"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Republica de' Cošpäja"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Malta Protectorate"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Ἑπτάνησος Πολιτεία"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Guernsey"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Jersey"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Danish Gold Coast"
+    },
+    {
+      "dataset": "ohm",
+      "name": "British Arctic Territories"
+    },
+    {
+      "dataset": "ohm",
+      "name": "North-West Territories"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Walvis Bay Colony"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Île de France"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Colony of Bermuda"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Cayman Islands"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Colony of Barbados"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Colony of Dominica"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Colony of Grenada"
+    },
+    {
+      "dataset": "ohm",
+      "name": "British Leeward Islands"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Colony of Saint Lucia"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Colony of St Vincent and the Grenadines"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Colony of Tobago"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Couto Misto"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Saint Helena Colony"
+    },
+    {
+      "dataset": "ohm",
+      "name": "San Marino"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Posessiones Españoles del Golfo de Guinea"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Colonia del Sacramento"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Pat a Pangampong sa Ranao"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Kasultanan nu Magindanaw"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Colonie de la Guadeloupe"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Sultanate of Maore"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Sultanate of Ndzuwani"
+    },
+    {
+      "dataset": "ohm",
+      "name": "La Réunion"
+    },
+    {
+      "dataset": "ohm",
+      "name": "ދިވެހިރާއްޖެ"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Wuuli Mansa Banko"
+    },
+    {
+      "dataset": "ohm",
+      "name": "(unnamed ohm #130)"
+    },
+    {
+      "dataset": "ohm",
+      "name": "سلطنة الحواشب"
+    },
+    {
+      "dataset": "ohm",
+      "name": "سلطنة لحج"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Kahlur Kingdom"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Capitania do Funchal"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Capitania de Porto Santo"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Capitania de Machico"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Capitania Geral dos Açores"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Portuguese São Tomé and Príncipe"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Forte de São João Baptista de Ajudá"
+    },
+    {
+      "dataset": "ohm",
+      "name": "Svenska Sankt Barthélemy"
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "meta": {
+    "year": 1804,
+    "source": "src/main.js getProfile (pre-move, lines 609-666)",
+    "mainJsSha256": "c1bf581254b585f8c6330f807aff746f5be11047b5d8bee40cb7d8a385c976bf",
+    "capturedAt": "2026-11-27",
+    "rounding": "round6",
+    "note": "classes and all numeric fields normalised to 6 decimals; raw getProfile output stored at 6 dp"
+  },
+  "profiles": {
+    "United Kingdom": {
+      "pop": 16.3,
+      "dev": 76,
+      "urban": 26,
+      "literacy": 55,
+      "gdp": 2.8,
+      "capacity": 72,
+      "legitimacy": 64,
+      "archetype": "industrial",
+      "classes": {
+        "landowners": 3,
+        "peasants": 29,
+        "artisans": 14,
+        "workers": 35,
+        "merchants": 8,
+        "bureaucrats": 7,
+        "coerced": 0,
+        "pastoral": 4
+      }
+    },
+    "France": {
+      "pop": 29.1,
+      "dev": 65,
+      "urban": 19,
+      "literacy": 48,
+      "gdp": 3,
+      "capacity": 67,
+      "legitimacy": 58,
+      "archetype": "industrial",
+      "classes": {
+        "landowners": 3,
+        "peasants": 29,
+        "artisans": 14,
+        "workers": 35,
+        "merchants": 8,
+        "bureaucrats": 7,
+        "coerced": 0,
+        "pastoral": 4
+      }
+    },
+    "Russian Empire": {
+      "pop": 42,
+      "dev": 33,
+      "urban": 8,
+      "literacy": 18,
+      "gdp": 1.4,
+      "capacity": 47,
+      "legitimacy": 45,
+      "archetype": "agrarian",
+      "classes": {
+        "landowners": 6,
+        "peasants": 67,
+        "artisans": 9,
+        "workers": 7,
+        "merchants": 4,
+        "bureaucrats": 3,
+        "coerced": 0,
+        "pastoral": 4
+      }
+    },
+    "Ottoman Empire": {
+      "pop": 25,
+      "dev": 34,
+      "urban": 18,
+      "literacy": 16,
+      "gdp": 1.3,
+      "capacity": 49,
+      "legitimacy": 42,
+      "archetype": "agrarian",
+      "classes": {
+        "landowners": 6,
+        "peasants": 67,
+        "artisans": 9,
+        "workers": 7,
+        "merchants": 4,
+        "bureaucrats": 3,
+        "coerced": 0,
+        "pastoral": 4
+      }
+    },
+    "Qajar Persia": {
+      "pop": 6,
+      "dev": 30,
+      "urban": 14,
+      "literacy": 12,
+      "gdp": 0.45,
+      "capacity": 32,
+      "legitimacy": 38,
+      "archetype": "pastoral",
+      "classes": {
+        "landowners": 8,
+        "peasants": 34,
+        "artisans": 7,
+        "workers": 7,
+        "merchants": 5,
+        "bureaucrats": 3,
+        "coerced": 0,
+        "pastoral": 36
+      }
+    },
+    "Bengal Presidency (East India Company)": {
+      "pop": 90,
+      "dev": 22,
+      "urban": 11,
+      "literacy": 13,
+      "gdp": 4.4,
+      "capacity": 40,
+      "legitimacy": 38,
+      "archetype": "agrarian",
+      "classes": {
+        "landowners": 6,
+        "peasants": 67,
+        "artisans": 9,
+        "workers": 7,
+        "merchants": 4,
+        "bureaucrats": 3,
+        "coerced": 0,
+        "pastoral": 4
+      }
+    },
+    "Qing Empire": {
+      "pop": 300,
+      "dev": 32,
+      "urban": 9,
+      "literacy": 22,
+      "gdp": 8.5,
+      "capacity": 55,
+      "legitimacy": 51,
+      "archetype": "agrarian",
+      "classes": {
+        "landowners": 6,
+        "peasants": 67,
+        "artisans": 9,
+        "workers": 7,
+        "merchants": 4,
+        "bureaucrats": 3,
+        "coerced": 0,
+        "pastoral": 4
+      }
+    },
+    "Tokugawa Japan": {
+      "pop": 30,
+      "dev": 41,
+      "urban": 16,
+      "literacy": 31,
+      "gdp": 2,
+      "capacity": 52,
+      "legitimacy": 61,
+      "archetype": "agrarian",
+      "classes": {
+        "landowners": 6,
+        "peasants": 67,
+        "artisans": 9,
+        "workers": 7,
+        "merchants": 4,
+        "bureaucrats": 3,
+        "coerced": 0,
+        "pastoral": 4
+      }
+    },
+    "United States": {
+      "pop": 5.3,
+      "dev": 52,
+      "urban": 7,
+      "literacy": 62,
+      "gdp": 0.9,
+      "capacity": 55,
+      "legitimacy": 67,
+      "archetype": "plantation",
+      "classes": {
+        "landowners": 5,
+        "peasants": 35,
+        "artisans": 7,
+        "workers": 23,
+        "merchants": 7,
+        "bureaucrats": 3,
+        "coerced": 16,
+        "pastoral": 4
+      }
+    },
+    "Haiti": {
+      "pop": 0.5,
+      "dev": 24,
+      "urban": 12,
+      "literacy": 8,
+      "gdp": 0.09,
+      "capacity": 26,
+      "legitimacy": 41,
+      "archetype": "plantation",
+      "classes": {
+        "landowners": 5,
+        "peasants": 46,
+        "artisans": 7,
+        "workers": 23,
+        "merchants": 7,
+        "bureaucrats": 3,
+        "coerced": 5,
+        "pastoral": 4
+      }
+    },
+    "Brazil": {
+      "pop": 4.5,
+      "dev": 31,
+      "urban": 12,
+      "literacy": 15,
+      "gdp": 0.4,
+      "capacity": 34,
+      "legitimacy": 46,
+      "archetype": "plantation",
+      "classes": {
+        "landowners": 5,
+        "peasants": 23,
+        "artisans": 7,
+        "workers": 23,
+        "merchants": 7,
+        "bureaucrats": 3,
+        "coerced": 28,
+        "pastoral": 4
+      }
+    },
+    "Sokoto Caliphate (nascent)": {
+      "pop": 8.358,
+      "dev": 17,
+      "urban": 5,
+      "literacy": 9.5,
+      "gdp": 0.638,
+      "capacity": 31,
+      "legitimacy": 42.5,
+      "archetype": "agrarian",
+      "classes": {
+        "landowners": 6,
+        "peasants": 67,
+        "artisans": 9,
+        "workers": 7,
+        "merchants": 4,
+        "bureaucrats": 3,
+        "coerced": 0,
+        "pastoral": 4
+      }
+    },
+    "Ashanti Empire": {
+      "pop": 0.705,
+      "dev": 23,
+      "urban": 16,
+      "literacy": 7.5,
+      "gdp": 0.685,
+      "capacity": 28,
+      "legitimacy": 42.5,
+      "archetype": "agrarian",
+      "classes": {
+        "landowners": 6,
+        "peasants": 67,
+        "artisans": 9,
+        "workers": 7,
+        "merchants": 4,
+        "bureaucrats": 3,
+        "coerced": 0,
+        "pastoral": 4
+      }
+    },
+    "Ethiopian Empire": {
+      "pop": 3,
+      "dev": 24,
+      "urban": 7,
+      "literacy": 8,
+      "gdp": 0.15,
+      "capacity": 29,
+      "legitimacy": 42,
+      "archetype": "agrarian",
+      "classes": {
+        "landowners": 6,
+        "peasants": 67,
+        "artisans": 9,
+        "workers": 7,
+        "merchants": 4,
+        "bureaucrats": 3,
+        "coerced": 0,
+        "pastoral": 4
+      }
+    },
+    "Kingdom of Hawaiʻi": {
+      "pop": 0.15,
+      "dev": 12,
+      "urban": 22,
+      "literacy": 14.5,
+      "gdp": 0.313,
+      "capacity": 24.5,
+      "legitimacy": 33,
+      "archetype": "agrarian",
+      "classes": {
+        "landowners": 6,
+        "peasants": 67,
+        "artisans": 9,
+        "workers": 7,
+        "merchants": 4,
+        "bureaucrats": 3,
+        "coerced": 0,
+        "pastoral": 4
+      }
+    }
+  }
+}

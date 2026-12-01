@@ -1,0 +1,242 @@
+# Independent verification — World Atlas political/tiling spec
+
+Reviewer: independent subagent. Target: `/home/henry/sheets`, spec `/tmp/opencode/political-spec.md`.
+Dev server: `npm run dev` on `http://127.0.0.1:4173` (killed at the end). All measurements were re-run;
+none of the worker's numbers were reused. Scratch: `/tmp/opencode/qa-pol/`.
+
+**Verdict: NOT CLEAN** — all of G1/G4/G6/G7 pass; G2/G3 pass-with-notes as the spec requires;
+**G5 fails the literal "pan up until the top seam crosses eastern Siberia" test**, and the root cause is a
+real wrap-period defect (below). The seam geometry itself is correct.
+
+## Gate summary
+
+| Gate                 | Result                                                 | Headline measurement                                                                                                                                                                                                                       |
+| -------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| G1 pipeline          | PASS                                                   | check/format/test/offline/world all exit 0; 6/6 tests; 205/129/334; relief 13,742 / 5 buckets; unmatched none; 752.1 KB                                                                                                                    |
+| G2 chip truth        | PASS-with-note                                         | isolated fill composite ≤2 RGB/channel (4 solid samples), Brazil per-polity eff ≤1; terrain pass 22–30 (uniform relief shading); rendered Portuguese group chip ≠ Brazil tint by 56                                                        |
+| G3 priors            | PASS-with-note                                         | spot list 17/23/18/23/27/22 dev, all in band; prior-only same-region max 6 (0 >12); raw same-region max 36, 14 >12, all curated-anchored; 24/24 curated devs still authoritative                                                           |
+| G4 political default | PASS                                                   | 8 buttons, Political first/active; 16 empire groups + 5 local chips + status grammar + nations + unexplored; Formations renders (6 fills)                                                                                                  |
+| G5 tiling            | **FAIL (Siberia pan) / PASS for seams+focal+coverage** | vertical seam pixel diff 2.1–2.9 (baseline 11–13); y=760 land seam 9.3–13.5 (baseline 6); focal 0.02 / 0.207 < 0.5; 9/9 swept views covered; but the first upward drag wraps y=0→748 and flips the world (mean pixel diff 33.8, 30.1% >40) |
+| G6 noise/selection   | PASS                                                   | relief diff 22.95% (>3), 17.58% (>12) > 8%; Comanchería 42.2% brightened, p90 +18.3 vs baseline 15.7%/+10.6; selected UK 72.3% red-dominant / 55.8% near fill                                                                              |
+| G7 regressions       | PASS                                                   | no title; 80 oceans + 112 continents (5+7 per tile), 0 map labels, 0 capital labels; hover country+nation notes; nation directory + map click; Antarctica unexplored; dossier+AtlasDebug intact; README updated; 0 page errors             |
+
+## G1 — pipeline (PASS)
+
+Logs: `g1-world.log`, `g1-test.log`, `g1-offline.log`, `world-rerun.log`, `world-hash-before.txt`, `world-hash-after.txt`.
+
+- `npm run check` exit 0; `npm run format:check` "All matched files use Prettier code style!"
+- `npm test`: 6/6 passed (39.4 s).
+- `npm run test:offline` exit 0; single-file build 872.44 kB; smoke: countryCount 3280, date March 1804, externalRequests 0.
+- `npm run world`:
+  - polities 205, nations 129, total 334.
+  - relief cells 13,742, non-empty buckets 5.
+  - `unmatched modern country names: none`.
+  - region histogram totals: europe 36, mena 9, africa 109, south-asia 24, east-asia 6, southeast-asia 34, central-asia 10, north-america 46, latin-america 27, oceania 28, arctic 4, antarctica 1 (=334).
+  - file 752.1 KB (770,181 bytes) < 1.5 MB.
+- Every country and nation has a valid `region` (0 missing, 0 invalid). Override spot checks: Ottoman Egypt mena; Circassia / North Caucasus highlanders europe; Caucasian khanates mena; Zaydi Yemen mena; Kazakh hordes/Turkmen/Kyrgyz/Bukhara/Khiva/Kokand/Sámi/Peoples of NE Siberia central-asia; Tibet/Nepal/Sikkim/Bhutan south-asia; Antarctica antarctica; Russian America/Gwich'in/Dene/Canadian Arctic Inuit arctic.
+- Build artifacts: `src/world-data.js` is byte-identical after a fresh `npm run world` (sha256 `1fc4f6b2…`), so it is generated, not hand-edited. Root `index.html` is byte-identical to `dist/index.html` (872,438 bytes), regenerated by `npm run build`.
+- `npx prettier --check src/main.js src/index.html src/styles.css src/debug.js tests/atlas.spec.js README.md scripts/build-world.cjs` → clean.
+
+## G2 — truthful chips (PASS-with-note per the parent's adjudication)
+
+Raw data: `g2.json`, `g2-run.log`, `g2-analysis.log`.
+Crops: `g2-<polity>-{terrain,isorelief,fillonly}.png` for United Kingdom, Qing Empire, Brazil, Ashanti Empire, Kaarta, Comanchería.
+
+Method: political, 0.9 fill (0.92 selected excluded by selecting France), 3 overlay states — terrain (all layers),
+isorelief (`.relief-overlay{display:none}`), fillonly (relief+status+nations hidden). Chip = `eff(fill,0.9)`; where a
+rendered legend chip exists it was read from the DOM.
+
+| Polity                       | Fill    | Chip (eff)            | Isolated median | Δ isolated                   | Terrain median | Δ terrain    |
+| ---------------------------- | ------- | --------------------- | --------------- | ---------------------------- | -------------- | ------------ |
+| United Kingdom               | #c0392b | (177,57,43)           | (177,58,45)     | (0,1,2)                      | (155,51,40)    | (22,6,3)     |
+| Qing Empire                  | #d97e29 | (200,119,41)          | (200,120,43)    | (0,1,2)                      | (175,106,38)   | (25,13,3)    |
+| Brazil                       | #8da06e | (131,149,104)         | (132,150,104)   | (1,1,0)                      | (106,120,83)   | (25,29,21)   |
+| Ashanti Empire               | #d0c19a | (192,179,143)         | (192,179,144)   | (0,0,1)                      | (169,157,127)  | (23,22,16)   |
+| Kaarta                       | #cebf98 | (192,179,143)         | (190,177,142)   | (2,2,1)                      | (167,155,125)  | (25,24,18)   |
+| Comanchería (nation pattern) | dotted  | solid base (52,61,52) | (140,144,88)    | 88 (pattern, not comparable) | (112,111,84)   | 60 (pattern) |
+
+- **Isolated composite: ≤2 RGB/channel on all solid-fill samples** (Brazil ≤1 against its own effective tint).
+  This meets the ≤6 rule.
+- **Terrain pass:** all deviations are negative and of similar magnitude (22–30 on the dominant channel):
+  fixed relief shading over every fill, not per-polity color error. UK (22,6,3) → Brazil (25,29,21) is the
+  fill-dependent spread of an alpha overlay, but the terrain signature is uniform. Rule applied: **PASS-with-note
+  — the legend encodes the data layer; relief is a terrain layer above all fills.**
+- **Caveat 1 (Brazil):** the _rendered_ political chip for Brazil is the Portuguese Empire group chip
+  `eff(#4f7a3a,0.9)=(76,115,57)`. Brazil is a colony, so its map fill is the tint `mixColor(#4f7a3a,#d8cfae,0.45)`
+  = #8da06e; the isolated median is (132,150,104), a **56 RGB max-channel difference from the rendered group chip**.
+  The legend explains this only in the status-grammar sentence ("lighter tint + hatch"), not with a chip. Under the
+  gate's per-polity `eff(fill,opacity)` definition it passes (≤1); under a literal "rendered chip" reading it fails.
+  This is a spec/legend ambiguity, not the relief issue.
+- **Caveat 2 (Comanchería):** the nations key is a CSS dotted pattern, not a solid chip; a solid-chip-vs-median
+  comparison is meaningless (the median is the underlying country fill). The pattern itself matches the map
+  (`url(#nation-dots)`), and the dot visibility gate is G6.
+
+## G3 — region priors (PASS-with-note)
+
+Raw data: `g3-devs.json` (334 rows read from the app), `g3-adjacency.json`, `g3-spot-after.json`.
+
+Before → after (before from `/tmp/opencode/color-audit/REPORT.md`; after read from the app):
+
+| Polity                     | before dev/unrest | after dev/unrest | band                              |
+| -------------------------- | ----------------- | ---------------- | --------------------------------- |
+| Sokoto Caliphate (nascent) | 44 / 57.1         | 17 / 72          | africa sovereign 12–28            |
+| Kanem–Bornu Empire         | 36 / 70.5         | 23 / 74          | africa sovereign 12–28            |
+| Kaarta                     | 37 / 63.3         | 18 / 74          | africa sovereign 12–28            |
+| Ashanti Empire             | 57 / 63.7         | 23 / 71          | africa sovereign 12–28            |
+| Awadh                      | 60 / 64.2         | 27 / 67          | south-asia client 18–32           |
+| Mughal Empire              | 22 (curated)      | 22 / 84          | south-asia client 18–32 (curated) |
+
+- All six are in band; Awadh–Mughal is now 5 dev (was a 38-point hash cliff).
+- Adjacency raster (0.5-unit grid, shared-border pairs ≥6 cells): 181 pairs, 154 same-region.
+  - **Prior-only same-region max = 6 dev; 0 pairs >12.**
+  - Raw same-region max = 36; **14 pairs >12**, every one anchored by a curated BASE_PROFILES entry:
+    US 52 vs Lower Canada 16 = 36; US 52 vs Spanish Florida 16 = 36; US 52 vs Rupert's Land 18 = 34;
+    Russian Empire 33 vs Partitioned Poland 56 = 23; France 65 vs Spain 43 = 22; etc.
+  - Cross-region >12: 13 pairs, all curated-anchored (France 65 vs French Guiana 23 = 42, etc.).
+- **24 curated BASE_PROFILES still authoritative:** 24/24 curated dev values match the app exactly; the code uses
+  `BASE_PROFILES[name] || priorProfile(...)`.
+- Note: the 2.3 "≤12 adjacent same-region" gate and "curated profiles stay authoritative" are mutually
+  unsatisfiable for curated-anchored pairs (e.g. curated France 65 next to curated Spain 43 = 22). The gate is true
+  for prior-driven pairs (≤6); it is false if curated entries are counted (max 36). Worker evidence
+  (`/tmp/opencode/phase2/2.3-priors.json`) lists only after values; the before/after evidence line is missing there
+  (the before numbers exist in the color-audit report).
+
+## G4 — political default (PASS)
+
+Screenshots: `G4-default-political.png`, `G4-legend-political.png`, `G4-formations.png`, `G4-legend-formations.png`;
+per-mode legends `Q4-legend-*.png` (8 modes); data `q4-modes.json`.
+
+- 8 `.mode-btn`, order Political, Formations, Production, Classes, Institutions, Contradictions, Imperial economy,
+  Infrastructure. Political first and `.active`; `AtlasDebug.getState().mode === 'political'`.
+- Political legend: "Political control, March 1804"; 16 empire-group rows; "Sovereign & independent states"
+  heading + 5 warm-tone chips; "Status grammar — Lighter tint + hatch = dependency of the colored power";
+  "De facto nations & peoples" dotted/dashed keys; "Unexplored" key. All present.
+- Formations: active, plate "Formations · 1804"; 6 distinct fills (5 formations + unexplored);
+  legend has 5 formation chips + 7 status patterns + nations keys. Renders correctly.
+- Classes legend is dynamic: 4 chips (Peasants, Wage workers, Coerced labor, Pastoralists) for the 4 dominant
+  classes that render; no dead chips. All gradient modes show 5 discrete composited chips.
+- Political has 64 distinct fills (16 group colors + dependent tints + 41-step local warm tones), no dead legend rows.
+
+## G5 — tiling (seam/focal/coverage PASS; literal Siberia pan FAIL)
+
+Raw data: `verify-g5.json`, `verify-g5.log`; screenshots `Q5-*.png`.
+
+- Default view: 16 tiles; dynamic window covers the viewport.
+- **Focal error after both wraps:** capital UK, before view (1290,745) → after (141.9,61.4), errorX 0.020,
+  errorY 0.207 viewBox units — **< 0.5**. (`Q5-focal-after-wraps.png`)
+- **Blank sweep:** 9 views at (0/658/1300) × (0/380/750); tile-content coverage true in all 9; 170–360 country
+  paths in view; screenshots `Q5-sweep-*.png`.
+- **Vertical seam** (content edge x=1408.2+kW, pan right to view.x=1150): pixel diff across the seam 2.1–2.9
+  mean max-channel, **below** the 11.4–13.3 baseline of ordinary neighbouring columns — continuous. (`Q5-pan-right-nz-corner.png`, `Q5-nz-seam-zoom.png`)
+- **Reachable horizontal seam** y=760 (pan up to view.y=300): 9.3–13.5 mean vs 5.7–6.4 baseline; the Antarctica
+  land/ice crosses the seam with no land break. (`Q5-pan-up-seam-middle.png`, `Q5-pan-up-seam-zoom.png`)
+- **Synthetic y=0 seam** (`viewBox 650 -190 700 380`, flagged not reachable): max-channel diff 11.6 at ±1 unit,
+  19.5 at ±3, 28.9 at ±40 → the geographic seam error goes to 0 with distance; the line is the lattice edge, not a
+  land break. (`Q5-top-seam-synthetic-siberia.png`, `seam-y0-siberia.png`)
+- **The required "pan UP until the top seam crosses eastern Siberia" cannot be done as specified.**
+  `applyViewBox` wraps y into [0,760); the y=0 seam is always at the viewport edge. The worker's
+  `2.4-top-seam-siberia.png` is a direct `setAttribute('viewBox','820 -70 520 263')`, not a pan, and it shows the
+  seam at the top edge (cut land), not continuity across a visible seam.
+- **Wrap-period defect (the substantive finding):** the 180° lattice period is **2W × 2H** (tiling-test.cjs:313),
+  but `applyViewBox` wraps by W and H (main.js:1973–1978; `zoom` uses W/H at 1989–1990). A wrap therefore lands on
+  the opposite-parity (180°-rotated) copy. Measured through the real drag handler:
+  - x: pan 1300 → +40 wraps to 23.6; screenshots `Q5-real-xwrap-before-ui.png` / `Q5-real-xwrap-after-ui.png`
+    (also `Q5-real-wrap-before.png` / `Q5-real-wrap-after.png`); mean pixel diff 36.0, 33.1% of pixels >40.
+  - y: the **first** upward drag from the default (0,0) wraps y=0 → 748; screenshots
+    `Q5-real-ywrap-before.png` / `Q5-real-ywrap-after.png`; mean pixel diff 33.8, 30.1% of pixels >40.
+    The world visibly flips upside down.
+    This is why the specified Siberia pan is unusable: the view jumps to the rotated copy before the seam can be
+    examined. The seams themselves are continuous; the wrap is a half-period teleport. Fixing the wrap to 2W/2H
+    would both remove the flip and make the y=0 seam reachable in the middle of the viewport (at y=2H−380).
+    This is a spec conflict: 2.4 literally says [0,W)/[0,H), while the verified lattice period is 2W×2H.
+- Four-corner junction `Q5-four-corner.png` (content corner 1408.2,760) shows the four copies meeting; ocean at the
+  corner, seam lines thin, no land break.
+
+## G6 — relief / nations / selection (PASS)
+
+Raw data: `verify.json`, `analyze-g6.py`; screenshots `G6-*`.
+
+- Relief pixel diff (`relief-overlay` hidden vs shown, UI hidden): **22.95%** of the 1210×670 map area changes by >3,
+  **17.58%** by >12 — well above the 8% requirement. (`G6-relief-on.png`, `G6-relief-off.png`)
+- Comanchería dots over dark fills, default view, 301 inside-polygon sample points:
+  **42.2% brightened >3 lum, median +1.9, p90 +18.3, p95 +25.3** vs color-audit baseline 15.7% / 0.0 / +10.6.
+  Improved. (`G6-comancheria-default-on.png`, `G6-comancheria-default-off.png`; high-zoom crops
+  `G6-comancheria-on.png`, `G6-comancheria-off.png`.)
+- Selected United Kingdom, tight crop on London (3987 interior points): median (166,61,41) vs target (180,57,43);
+  **55.8% within Δ42 of the political fill, 73.1% within Δ70, 72.3% red-dominant, 21.9% near brass** — the polity's
+  own color is on the majority of pixels. (`G6-selected-uk-tight.png`; wider `G6-selected-uk.png` has the tooltip
+  and a larger frame and is less representative.)
+
+## G7 — regressions (PASS)
+
+- No centered map title (`#mapShell h1/.map-title/.atlas-title` = null); `.map-label` count 0.
+- Labels: 80 ocean + 112 continent labels over 16 tiles = **5 oceans + 7 continents per tile**; 0 visible
+  capital labels (CSS `display:none` until hover). No country/nation static names.
+- Hover: country tooltip (French Guiana) with note; nation tooltip (Comanchería) with note. (`G7-tooltip-country.png`, `G7-tooltip-nation.png`)
+- Nations selectable: directory search → 1 row → click selects Comanchería (foreign dossier); map click on the
+  nation path also selects it. (`G7-nation-directory-selected.png`, `G7-nation-map-click.png`)
+- Antarctica: kind `unexplored`, fill #666c63 + unknown hatch, note "Terra Australis — unknown to 1804 navigators;
+  first sighting 1820", dossier Imperial/legal status "Unexplored". (`G7-antarctica.png`)
+- Dossier + AtlasDebug intact: API functions present, metrics countryCount 3280 / polityCount 205 / nationCount 129;
+  dossier title/body populated. (`G7-antarctica.png` and `G4-default-political.png`)
+- README updated (8 modes, political default, effective-colour chips, 180° AuthaGraph lattice, region priors).
+- Zero page errors/console errors in every fresh-load and interaction script.
+
+## Issues requiring action (severity ordered)
+
+1. **P1 — wrap period is half the lattice period; panning flips the world.**
+   `src/main.js:1973-1978` (`applyViewBox`) and `src/main.js:1989-1990` (`zoom`) wrap by
+   `WORLD.tileWidth` (1316.4) and 760. The 180° lattice period is 2W×2H (`/tmp/opencode/tiling-test.cjs:313`).
+   Evidence: x 1300→23.6 (40-unit pan) mean pixel diff 36.0, 33.1% >40; y 0→748 (12-unit drag) mean 33.8, 30.1%
+   > 40; `Q5-real-xwrap-*.png`, `Q5-real-ywrap-*.png`. The first upward drag from the default flips the world 180°.
+   > Suggested fix: wrap by `2 * WORLD.tileWidth` and `2 * 760` (and use the same period in `zoom`'s focal-tile
+   > normalization and `computeTileWindow`); or leave the view unwrapped. This needs spec sign-off because 2.4
+   > literally says [0,W)/[0,H). It also makes the required Siberia top-seam test reachable.
+2. **P1/P2 — G5's required "pan up to the eastern-Siberia top seam" evidence is missing.**
+   `src/main.js:1973` + `/tmp/opencode/phase2/capture.mjs:254-265`: the app cannot reach y<0; the worker's
+   `2.4-top-seam-siberia.png` is a synthetic `setAttribute('viewBox', '820 -70 520 263')` and shows the cut at the
+   viewport top, not continuity across a visible seam. The reachable y=760 Antarctica seam is continuous, and the
+   synthetic y=0 lattice edge is continuous as ε→0, but the specific gate evidence is not a pan. Fix #1, then
+   capture a real pan with the top seam in the middle; or amend the gate to the reachable seam and say so.
+3. **P3 — dead `.gradient-legend` CSS remains.** `src/styles.css:386-391` is never rendered (all gradient legends
+   now use 5 chips, `src/main.js:1093-1105`). Remove the dead rule (cleanup only).
+4. **P3 (optional) — Antarctica unexplored dossier still shows a full state ledger.** `src/main.js:1314-1384`
+   renders "State ledger" (treasury 0.02, debt 89%, class composition, contradiction 83) for an unexplored
+   territory. The map/status treatment is correct; if "unexplored treatment" is meant to cover the dossier,
+   add an unexplored-specific panel.
+5. **P3 (evidence) — phase2 G3 file lacks the required before values.** `/tmp/opencode/phase2/2.3-priors.json`
+   contains only after dev/unrest. The spec's 2.3 evidence line asks for before/after; the before values are in
+   `/tmp/opencode/color-audit/REPORT.md` and are reproduced above.
+
+## Spec-conflict notes (not code defects)
+
+- **G2 Brazil:** rendered Portuguese-Empire chip (76,115,57) vs Brazil's dependent tint median (132,150,104) = 56
+  max channel; the legend only explains dependencies in text. The per-polity `eff(fill,opacity)` composite is ≤1.
+  If the gate is meant against the rendered group chip, it needs a dependency-tint chip; otherwise record it as
+  PASS-with-note (as done here).
+- **G3 curated cliffs:** the raw ≤12 same-region gate is unsatisfiable while curated BASE_PROFILES stay
+  authoritative (max 36, 14 pairs >12, all curated-anchored; cross-region max 42). Prior-only max is 6. The gate
+  should explicitly exempt curated-anchored pairs.
+- **G5 period:** 2.4's W/H wrap conflicts with the 2W×2H lattice period; see issue 1.
+- **G2 Comanchería:** a pattern key cannot be compared to a solid median; the dot layer is checked in G6.
+
+## Screenshot inventory (all under `/tmp/opencode/qa-pol/`)
+
+- G4: `G4-default-political.png`, `G4-legend-political.png`, `G4-formations.png`, `G4-legend-formations.png`,
+  `Q4-legend-{political,formations,production,classes,institutions,contradictions,empire,infrastructure}.png`
+- G2: `g2-{united-kingdom,qing-empire,brazil,ashanti-empire,kaarta,comancher-a}-{terrain,isorelief,fillonly}.png`
+- G3: `g3-{sokoto-caliphate-nascent-,kanem-bornu-empire,kaarta,ashanti-empire,awadh,mughal-empire}.png`
+- G5: `Q5-pan-up-seam-middle.png`, `Q5-pan-up-seam-zoom.png`, `Q5-pan-up-after-wrap.png`,
+  `Q5-top-seam-synthetic-siberia.png`, `Q5-pan-right-nz-corner.png`, `Q5-nz-seam-zoom.png`,
+  `Q5-four-corner.png`, `Q5-focal-after-wraps.png`, `Q5-sweep-{0,658,1300}-{0,380,750}.png`,
+  `Q5-real-xwrap-before-ui.png`, `Q5-real-xwrap-after-ui.png`, `Q5-real-ywrap-before.png`, `Q5-real-ywrap-after.png`,
+  `Q5-real-wrap-before.png`, `Q5-real-wrap-after.png`, `Q5-wrap-x-before.png`, `Q5-wrap-x-after.png`,
+  `Q5-wrap-y-before.png`, `Q5-wrap-y-after.png`, `seam-y0-siberia.png`, `seam-y760-antarctica.png`,
+  `seam-x1408-bering.png`, `seam-corner-1408-760.png`, `Q5-top-seam-2H-siberia.png` (exploratory)
+- G6: `G6-relief-on.png`, `G6-relief-off.png`, `G6-comancheria-default-on.png`, `G6-comancheria-default-off.png`,
+  `G6-comancheria-on.png`, `G6-comancheria-off.png`, `G6-selected-uk-tight.png`, `G6-selected-uk.png`
+- G7: `G7-tooltip-country.png`, `G7-tooltip-nation.png`, `G7-nation-directory-selected.png`,
+  `G7-nation-map-click.png`, `G7-antarctica.png`
+- Data/logs: `g1-world.log`, `g1-test.log`, `g1-offline.log`, `world-rerun.log`, `world-hash-before.txt`,
+  `world-hash-after.txt`, `g2.json`, `g2-analysis.log`, `g2-run.log`, `g3-devs.json`, `g3-adjacency.json`,
+  `g3-spot-after.json`, `verify.json`, `verify-g5.json`, `verify-g5.log`, `q4-modes.json`
