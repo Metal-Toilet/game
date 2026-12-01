@@ -15,6 +15,7 @@ import {
   WAR_STATUS,
 } from './relations.js';
 import { COMMODITY_COUNT, initialTariffs, maxPairIndex, seedTrade } from './trade.js';
+import { IDEA_IDS, seedIdeas } from './ideas.js';
 
 export const CLASS_KEYS = [
   'landowners',
@@ -125,6 +126,7 @@ export function derivePoliticalState(nation) {
   nation.interests = initialInterests(nation);
   nation.contradictions = initialContradictions(nation);
   nation.rulingBloc = rulingBlocFor(nation.interests, nation.regime);
+  nation.nationalQuestion = false;
   return nation;
 }
 
@@ -212,8 +214,8 @@ export function createWorld({ seed = 1804, year = 1804, month = 2 } = {}) {
   }
 
   const world = {
-    version: 6,
-    engine: 4,
+    version: 7,
+    engine: 5,
     clock,
     nations,
     player: PLAYER_DEFAULT,
@@ -237,6 +239,7 @@ export function createWorld({ seed = 1804, year = 1804, month = 2 } = {}) {
   world.wars = [seededWar(clock)];
   world.records.worldLog = [seededDeclaration(clock)];
   seedTrade(world);
+  seedIdeas(world);
   return world;
 }
 
@@ -285,7 +288,7 @@ function isSixDp(value) {
   return round6(value) === value;
 }
 
-function checkInterestRecord(id, interestId, entry) {
+function checkInterestRecord(id, interestId, entry, legacy = false) {
   if (!entry || typeof entry !== 'object') throw new Error(`${id}: interest ${interestId} is missing`);
   for (const key of INTEREST_KEYS) {
     if (!Number.isFinite(entry[key])) throw new Error(`${id}: ${interestId}.${key} is not finite`);
@@ -299,6 +302,28 @@ function checkInterestRecord(id, interestId, entry) {
   }
   if (entry.demandFulfil < 0 || entry.demandFulfil > 1) {
     throw new Error(`${id}: ${interestId}.demandFulfil is out of bounds`);
+  }
+  if (legacy) return;
+  checkIdeasRecord(id, interestId, entry.ideas);
+}
+
+// Spec 017 §4.1: sparse per-interest idea presence — carrier-only, 10–100 at 6 dp, sorted.
+function checkIdeasRecord(id, interestId, ideas) {
+  if (!ideas || typeof ideas !== 'object' || Array.isArray(ideas)) {
+    throw new Error(`${id}: ${interestId}.ideas is missing`);
+  }
+  const keys = Object.keys(ideas);
+  const sorted = [...keys].sort();
+  if (keys.join('|') !== sorted.join('|')) throw new Error(`${id}: ${interestId}.ideas is not sorted`);
+  for (const ideaId of keys) {
+    if (!IDEA_IDS.includes(ideaId)) throw new Error(`${id}: ${interestId}: unknown idea ${ideaId}`);
+    const value = ideas[ideaId];
+    if (!Number.isFinite(value)) throw new Error(`${id}: ${interestId}.ideas.${ideaId} is not finite`);
+    if (!isSixDp(value)) throw new Error(`${id}: ${interestId}.ideas.${ideaId} is not 6 dp`);
+    if (!(value > 0)) throw new Error(`${id}: ${interestId}.ideas.${ideaId} is not a carrier`);
+    if (value < 10 || value > 100) {
+      throw new Error(`${id}: ${interestId}.ideas.${ideaId} is out of bounds`);
+    }
   }
 }
 
@@ -331,8 +356,8 @@ export function assertInvariants(world, legacy = false) {
     }
     legacy = true;
   } else {
-    if (world.version !== 6) throw new Error(`unsupported state version: ${world.version}`);
-    if (world.engine !== 4) throw new Error(`unsupported engine version: ${world.engine}`);
+    if (world.version !== 7) throw new Error(`unsupported state version: ${world.version}`);
+    if (world.engine !== 5) throw new Error(`unsupported engine version: ${world.engine}`);
   }
   if (!world.clock || !world.nations) throw new Error('world state is missing clock or nations');
   if (!world.records || !world.meta) throw new Error('world state is missing records or meta');
@@ -423,7 +448,16 @@ export function assertInvariants(world, legacy = false) {
     }
     for (const interestId of interestIds) {
       if (!INTERESTS.includes(interestId)) throw new Error(`${id}: unknown interest ${interestId}`);
-      checkInterestRecord(id, interestId, n.interests[interestId]);
+      checkInterestRecord(id, interestId, n.interests[interestId], legacy);
+    }
+
+    if (!legacy) {
+      if (typeof n.nationalQuestion !== 'boolean') {
+        throw new Error(`${id}: nationalQuestion is not a boolean`);
+      }
+      if (n.nationalQuestion && !Object.hasOwn(n.contradictions || {}, 'national-question')) {
+        throw new Error(`${id}: nationalQuestion is true without a national-question entry`);
+      }
     }
 
     const contradictionIds = Object.keys(n.contradictions || {});

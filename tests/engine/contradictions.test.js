@@ -10,6 +10,7 @@ import {
   contradictionGate,
   contradictionTarget,
   deriveTier,
+  eligibleContradictions,
   initialContradictions,
   polePresent,
   rankContradictions,
@@ -20,7 +21,7 @@ import { round6 } from '../../src/engine/util.js';
 const world = createWorld({ seed: 1804, year: 1804, month: 2 });
 const ids = Object.keys(world.nations);
 
-test('§4 catalog: 10 contradictions, pinned poles and channels', () => {
+test('§4 catalog: 11 contradictions, pinned poles and channels', () => {
   assert.deepEqual(
     CONTRADICTIONS.map((entry) => [entry.id, entry.poles.join(','), entry.channel]),
     [
@@ -34,6 +35,7 @@ test('§4 catalog: 10 contradictions, pinned poles and channels', () => {
       ['world-subordination', 'capital,@world', 'market'],
       ['church-state', 'clergy,officials', 'ecclesiastical'],
       ['centre-periphery', 'officials,landed', 'fiscal'],
+      ['national-question', '@nation,@state', 'national'],
     ],
   );
   assert.deepEqual(
@@ -52,6 +54,9 @@ test('§4 gates: extraction-autonomy, fiscal-consent, centre-periphery', () => {
   assert.equal(contradictionGate('fiscal-consent', { fiscal: false }), false);
   assert.equal(contradictionGate('centre-periphery', { pop: 5 }), true);
   assert.equal(contradictionGate('centre-periphery', { pop: 4.99 }), false);
+  assert.equal(contradictionGate('national-question', { nationalQuestion: true }), true);
+  assert.equal(contradictionGate('national-question', { nationalQuestion: false }), false);
+  assert.equal(contradictionGate('national-question', {}), false);
   assert.equal(contradictionGate('surplus-tenure', {}), true);
 
   const extractionKinds = ['colony', 'company', 'client', 'vassal', 'tributary', 'partitioned'];
@@ -76,6 +81,18 @@ test('§4 gates: extraction-autonomy, fiscal-consent, centre-periphery', () => {
       assert.ok(Object.hasOwn(nation.contradictions, 'centre-periphery'), id);
     }
   }
+});
+
+test('§2.6 national-question is excluded from eligibility and the initial roster', () => {
+  for (const id of ids) {
+    const nation = world.nations[id];
+    assert.ok(!eligibleContradictions(nation).includes('national-question'), id);
+    assert.ok(!Object.hasOwn(initialContradictions(nation), 'national-question'), id);
+  }
+  const flagged = structuredClone(world.nations['Qing Empire']);
+  flagged.nationalQuestion = true;
+  assert.ok(!eligibleContradictions(flagged).includes('national-question'));
+  assert.equal(contradictionGate('national-question', flagged), true);
 });
 
 test('§4 poles: virtual poles and labour_or_peasantry', () => {
@@ -184,6 +201,9 @@ test('G5 prerequisite: every contradiction has at least one §5 reducer', () => 
   assert.deepEqual(CONTRADICTION_REDUCERS['world-subordination'], [
     { instrument: 'build_canals', delta: -2 },
     { instrument: 'tax_cut', delta: -2 },
+  ]);
+  assert.deepEqual(CONTRADICTION_REDUCERS['national-question'], [
+    { instrument: 'representation_expand', delta: -4 },
   ]);
 });
 

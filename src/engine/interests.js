@@ -369,7 +369,8 @@ export function powerFor(nation, id, organisation, legal) {
 }
 
 export function voteFor(entry, id, regime) {
-  return entry.power * (0.25 + 0.75 * accessOf(regime, id));
+  const access = entry.access ?? accessOf(regime, id);
+  return entry.power * (0.25 + 0.75 * access);
 }
 
 export function annualRevenueOf(nation) {
@@ -380,34 +381,47 @@ export function debtRatioOf(nation) {
   return nation.debt / annualRevenueOf(nation);
 }
 
-export function demandTargetFor(id, nation) {
+export function demandTargetFor(id, nation, delta = 0) {
   const classes = nation.classes;
+  let base;
   switch (id) {
     case 'landed':
-      return 1 - clamp(nation.revenue / (0.08 * nation.output), 0, 2) / 2;
+      base = 1 - clamp(nation.revenue / (0.08 * nation.output), 0, 2) / 2;
+      break;
     case 'planters':
-      return clamp(classes.coerced / 20, 0, 1);
+      base = clamp(classes.coerced / 20, 0, 1);
+      break;
     case 'peasantry':
-      return 1 - nation.unrest / 100;
+      base = 1 - nation.unrest / 100;
+      break;
     case 'artisans':
-      return 1 - clamp((nation.dev - 50) / 100, 0, 1);
+      base = 1 - clamp((nation.dev - 50) / 100, 0, 1);
+      break;
     case 'labour':
-      return clamp(1 - nation.unrest / 100 + 0.2 * (1 - nation.dev / 100), 0, 1);
+      base = clamp(1 - nation.unrest / 100 + 0.2 * (1 - nation.dev / 100), 0, 1);
+      break;
     case 'capital':
-      return clamp((nation.capacity / 100) * (1 - debtRatioOf(nation) / 3), 0, 1);
+      base = clamp((nation.capacity / 100) * (1 - debtRatioOf(nation) / 3), 0, 1);
+      break;
     case 'officials':
-      return nation.capacity / 100;
+      base = nation.capacity / 100;
+      break;
     case 'clergy':
-      return nation.legitimacy / 100;
+      base = nation.legitimacy / 100;
+      break;
     case 'military':
-      return nation.coercion / 100;
+      base = nation.coercion / 100;
+      break;
     case 'pastoralists':
-      return 1 - clamp(nation.urban / 50, 0, 1);
+      base = 1 - clamp(nation.urban / 50, 0, 1);
+      break;
     case 'coerced':
-      return 1 - clamp(classes.coerced / 20, 0, 1);
+      base = 1 - clamp(classes.coerced / 20, 0, 1);
+      break;
     default:
-      return 0;
+      base = 0;
   }
+  return clamp(base + delta, 0, 1);
 }
 
 export function loyaltyTarget(demandFulfil, legitimacy) {
@@ -476,10 +490,11 @@ export function rulingBlocFor(interests, regime) {
     .map((entry) => entry.id);
 }
 
-export function driftInterests(nation) {
+export function driftInterests(nation, deltaFor = null) {
   for (const id of Object.keys(nation.interests).sort()) {
     const entry = nation.interests[id];
-    const target = demandTargetFor(id, nation);
+    const delta = deltaFor === null ? 0 : deltaFor(id);
+    const target = demandTargetFor(id, nation, delta);
     entry.demandFulfil = round6(clamp(entry.demandFulfil + (target - entry.demandFulfil) / 24, 0, 1));
     const targetLoyalty = loyaltyTarget(entry.demandFulfil, nation.legitimacy);
     entry.loyalty = round6(clamp(entry.loyalty + (targetLoyalty - entry.loyalty) / 18, 0, 100));

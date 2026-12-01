@@ -23,6 +23,7 @@ import {
   voteFor,
 } from '../../src/engine/interests.js';
 import { round6 } from '../../src/engine/util.js';
+import { seedIdeas } from '../../src/engine/ideas.js';
 import { entryOf } from './helpers.js';
 
 const world = createWorld({ seed: 1804, year: 1804, month: 2 });
@@ -186,6 +187,42 @@ test('§3.5 drift moves demandFulfil by /24 and loyalty by /18', () => {
   assert.equal(nation.interests.peasantry.loyalty, expectedLoyalty);
 });
 
+test('§3.5 demandTargetFor applies and clamps the idea delta', () => {
+  const nation = structuredClone(n('Qing Empire'));
+  const base = demandTargetFor('landed', nation);
+  assert.equal(base, 1, 'revenue 0 at 1804');
+  assert.equal(demandTargetFor('landed', nation, -0.5), 0.5);
+  assert.equal(demandTargetFor('landed', nation, 0.5), 1, 'clamped above');
+  assert.equal(demandTargetFor('coerced', nation, -5), 0, 'clamped below');
+  assert.ok(
+    Math.abs(demandTargetFor('peasantry', nation, -0.05) - (round6(1 - nation.unrest / 100) - 0.05)) < 1e-12,
+  );
+});
+
+test('§3.5 driftInterests folds the callback delta into the target', () => {
+  const nation = structuredClone(n('Qing Empire'));
+  const base = demandTargetFor('peasantry', nation);
+  const delta = -0.05;
+  nation.interests.peasantry.demandFulfil = 0;
+  nation.interests.peasantry.loyalty = 50;
+  driftInterests(nation, (id) => (id === 'peasantry' ? delta : 0));
+  const target = Math.max(0, Math.min(1, base + delta));
+  assert.equal(nation.interests.peasantry.demandFulfil, round6(target / 24));
+  const expectedLoyalty = round6(
+    50 + (loyaltyTarget(nation.interests.peasantry.demandFulfil, nation.legitimacy) - 50) / 18,
+  );
+  assert.equal(nation.interests.peasantry.loyalty, expectedLoyalty);
+});
+
+test('§3.5 voteFor reads stored access when present', () => {
+  const entry = { power: 2, access: 1, legal: 0, organisation: 0, loyalty: 80, demandFulfil: 0.5 };
+  assert.equal(voteFor(entry, 'landed', 'absolutism'), 2, 'stored access 1 -> 0.25+0.75');
+  const accessForRegime = ACCESS.absolutist.landed;
+  const fallback = { ...entry, access: undefined };
+  assert.equal(voteFor(fallback, 'landed', 'absolutist'), 2 * (0.25 + 0.75 * accessForRegime));
+  assert.ok(voteFor(fallback, 'landed', 'absolutist') !== 2, 'regime access differs from stored');
+});
+
 test('§3.5 stance bands are exact at the boundaries', () => {
   assert.equal(stanceOf(60), 'loyal');
   assert.equal(stanceOf(59.99), 'acquiescent');
@@ -204,5 +241,7 @@ test('roster powers are positive and initialNation stays pure', () => {
       assert.ok(nation.interests[interestId].power > 0, `${id}.${interestId}`);
     }
   }
-  assert.deepEqual(initialNation('Qing Empire', entryOf('Qing Empire'), 1804), n('Qing Empire'));
+  const again = initialNation('Qing Empire', entryOf('Qing Empire'), 1804);
+  seedIdeas({ nations: { 'Qing Empire': again } });
+  assert.deepEqual(again, n('Qing Empire'));
 });

@@ -9,6 +9,7 @@ import {
   INTEREST_KEYS,
 } from '../../src/engine/state.js';
 import { INTERESTS } from '../../src/engine/interests.js';
+import { IDEA_IDS, seedIdeas } from '../../src/engine/ideas.js';
 import { REGIMES } from '../../src/engine/politics.js';
 import { round6 } from '../../src/engine/util.js';
 import { CURATED_ANCHORS, PRIOR_ONLY_ANCHORS, entryOf } from './helpers.js';
@@ -23,8 +24,8 @@ test('G1: 333 entities with exact ids, 204 fiscal / 129 non-fiscal', () => {
   const fiscal = ids.filter((id) => world.nations[id].fiscal);
   assert.equal(fiscal.length, 204);
   assert.equal(ids.length - fiscal.length, 129);
-  assert.equal(world.version, 6);
-  assert.equal(world.engine, 4);
+  assert.equal(world.version, 7);
+  assert.equal(world.engine, 5);
   assert.equal(world.player, 'United Kingdom');
   assert.deepEqual(world.records, {
     bulletins: [],
@@ -72,11 +73,21 @@ test('G1: v4 nation fields, enums and 6 dp on every entity', () => {
     assert.ok(nation.coercion >= 0 && nation.coercion <= 100, id);
     for (const interestId of Object.keys(nation.interests)) {
       const entry = nation.interests[interestId];
-      assert.deepEqual(Object.keys(entry), INTEREST_KEYS, `${id}.${interestId}`);
+      assert.deepEqual(Object.keys(entry), [...INTEREST_KEYS, 'ideas'], `${id}.${interestId}`);
       for (const key of INTEREST_KEYS)
         assert.equal(round6(entry[key]), entry[key], `${id}.${interestId}.${key}`);
       assert.ok(entry.access >= 0 && entry.access <= 1, `${id}.${interestId}.access`);
+      const ideaKeys = Object.keys(entry.ideas);
+      assert.deepEqual(ideaKeys, [...ideaKeys].sort(), `${id}.${interestId}.ideas sorted`);
+      for (const ideaId of ideaKeys) {
+        assert.ok(IDEA_IDS.includes(ideaId), `${id}.${interestId}: unknown idea ${ideaId}`);
+        const presence = entry.ideas[ideaId];
+        assert.equal(round6(presence), presence, `${id}.${interestId}.ideas.${ideaId}`);
+        assert.ok(presence >= 10 && presence <= 100, `${id}.${interestId}.ideas.${ideaId}`);
+      }
     }
+    assert.equal(typeof nation.nationalQuestion, 'boolean', id);
+    assert.equal(nation.nationalQuestion, false, id);
     for (const contradictionId of Object.keys(nation.contradictions)) {
       const entry = nation.contradictions[contradictionId];
       assert.deepEqual(Object.keys(entry), ['intensity', 'organisation'], `${id}.${contradictionId}`);
@@ -151,6 +162,7 @@ test('G1: roster invariants - subset of catalog, poles inside roster, power>0', 
     organisation: 0,
     loyalty: 0,
     demandFulfil: 0,
+    ideas: {},
   };
   assert.throws(() => assertInvariants(strayRoster), /roster emptiness/);
 });
@@ -188,6 +200,7 @@ test('initial debt is 1.0x initial annual revenue for every fiscal entity', () =
 
 test('initialNation is pure and reproducible', () => {
   const again = initialNation('Brazil', entryOf('Brazil'), 1804);
+  seedIdeas({ nations: { Brazil: again } });
   assert.deepEqual(again, world.nations['Brazil']);
   assert.equal(again.alive, true);
   assert.equal(again.revenue, 0);

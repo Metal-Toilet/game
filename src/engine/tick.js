@@ -15,6 +15,7 @@ import {
 } from './trade.js';
 import { applyTradeRevenue } from './prices.js';
 import { blockadeLegitimacyDelta, blockadeRevenueCut, computeBlockadeStrengths } from './blockade.js';
+import { ideaDemandDelta } from './ideas.js';
 
 const CONTRADICTION_INPUT = Object.fromEntries(CONTRADICTIONS.map((entry) => [entry.id, entry.input]));
 
@@ -29,6 +30,16 @@ function tradeShockOf(before, after) {
     }
   }
   return moves;
+}
+
+// §2.6: the national-question contradiction moves the legitimacy target by tier.
+function nationalQuestionLegitimacyDelta(nation) {
+  const entry = nation.contradictions['national-question'];
+  if (entry === undefined) return 0;
+  const tier = deriveTier(entry.intensity);
+  if (tier === 'trenchant') return -2;
+  if (tier === 'antagonistic') return -5;
+  return 0;
 }
 
 function tickNation(nation, blockades = null) {
@@ -81,7 +92,8 @@ function tickNation(nation, blockades = null) {
     0.5,
   );
   // §6.3: the blockade channel raises derived unrest through the legitimacy target.
-  const targetLegitimacy = 40 + 0.4 * nation.dev + blockadeLegitimacyDelta(strength);
+  const targetLegitimacy =
+    40 + 0.4 * nation.dev + blockadeLegitimacyDelta(strength) + nationalQuestionLegitimacyDelta(nation);
   nation.legitimacy = round6(
     clamp(nation.legitimacy + (targetLegitimacy - nation.legitimacy) / 120 + 0.5 * fiscalSignal, 0, 100),
   );
@@ -197,8 +209,8 @@ export function tickMonth(world, options = {}) {
     tickNation(nation, blockades);
     trackShortfall(nation);
 
-    // 2. interests (drift)
-    driftInterests(nation);
+    // 2. interests (drift), with the previous tick's idea demand deltas
+    driftInterests(nation, (id) => ideaDemandDelta(world, nation, id));
     refreshPowersShared(nation);
 
     // 3. contradictions (target/intensity/org/tier/rank)

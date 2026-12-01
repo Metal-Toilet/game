@@ -20,6 +20,7 @@ export const CONTRADICTION_IDS = [
   'world-subordination',
   'church-state',
   'centre-periphery',
+  'national-question',
 ];
 
 export const TIERS = ['latent', 'trenchant', 'antagonistic'];
@@ -91,6 +92,13 @@ export const CONTRADICTIONS = [
     channel: 'fiscal',
     input: (c) => 0.6 * Math.min(1, c.pop / 100) + 0.4 * (1 - c.capacity / 100),
   },
+  {
+    // §2.6: created only by the ideas step; the input is the derived, non-persisted field.
+    id: 'national-question',
+    poles: ['@nation', '@state'],
+    channel: 'national',
+    input: (c) => c.nationalQuestionInput / 100,
+  },
 ];
 
 // §5 signed contradiction effects per instrument, exported for part B.
@@ -107,7 +115,7 @@ export const CONTRADICTION_EFFECTS = {
     'enclosure-mobility': -4,
   },
   labour_rights: { 'accumulation-labour': -8, 'rights-dependence': -4 },
-  representation_expand: { 'rights-dependence': -6 },
+  representation_expand: { 'rights-dependence': -6, 'national-question': -4 },
   abolition_act: { 'coercion-freedom': -25 },
   offices: { 'fiscal-consent': 2, 'centre-periphery': -4 },
   church_subvention: { 'church-state': -6 },
@@ -129,6 +137,7 @@ export function contradictionGate(id, nation) {
   if (id === 'extraction-autonomy') return EXTRACTION_KINDS.includes(nation.kind);
   if (id === 'fiscal-consent') return Boolean(nation.fiscal);
   if (id === 'centre-periphery') return nation.pop >= 5;
+  if (id === 'national-question') return nation.nationalQuestion === true;
   return true;
 }
 
@@ -164,6 +173,7 @@ export function contradictionContext(nation) {
         ? interests[id].legal
         : legalOf(regime, id),
     powerShare: (id) => shares[id] ?? 0,
+    nationalQuestionInput: nation.nationalQuestionInput ?? 0,
   };
 }
 
@@ -177,7 +187,9 @@ export function eligibleContradictions(nation) {
   const rosterIds = Object.keys(nation.interests).sort();
   return CONTRADICTIONS.filter(
     (entry) =>
-      contradictionGate(entry.id, nation) && entry.poles.every((pole) => polePresent(pole, rosterIds)),
+      entry.id !== 'national-question' &&
+      contradictionGate(entry.id, nation) &&
+      entry.poles.every((pole) => polePresent(pole, rosterIds)),
   ).map((entry) => entry.id);
 }
 
