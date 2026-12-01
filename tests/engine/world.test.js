@@ -7,6 +7,7 @@ import { decodeV6, encodeV6 } from '../../src/engine/save.js';
 import { tickMonth } from '../../src/engine/tick.js';
 import { stanceOf } from '../../src/engine/relations.js';
 import { navySide } from '../../src/engine/war.js';
+import { techNavyFactor } from '../../src/engine/technology.js';
 import { CASUS_WEIGHTS } from '../../src/engine/diplomacy.js';
 
 function fresh() {
@@ -62,9 +63,10 @@ test('G6: t=36 stance anchors and navy anchors', () => {
   assert.ok(stanceOf(world, 'France', 'Spain') >= 31);
   assert.ok(stanceOf(world, 'United Kingdom', 'Portugal') >= 31);
   assert.ok(stanceOf(world, 'Russian Empire', 'Ottoman Empire') <= -20);
+  // §3.4: navy is compared on the effective (technology-scaled) value; stored navy is unchanged.
   const navies = Object.values(world.nations)
     .filter((nation) => nation.pop > 0 && nation.kind !== 'unexplored')
-    .map((nation) => nation.navy);
+    .map((nation) => nation.navy * techNavyFactor(world, nation));
   assert.equal(navySide(world, ['United Kingdom']), Math.max(...navies));
   assert.equal(world.nations.Antarctica.navy, 0);
   for (const nation of Object.values(world.nations)) {

@@ -16,6 +16,7 @@ import {
 } from './relations.js';
 import { COMMODITY_COUNT, initialTariffs, maxPairIndex, seedTrade } from './trade.js';
 import { IDEA_IDS, seedIdeas } from './ideas.js';
+import { TECH_IDS, seedTech } from './technology.js';
 
 export const CLASS_KEYS = [
   'landowners',
@@ -185,6 +186,8 @@ export function initialNation(name, entry, year) {
   nation.tariffs = initialTariffs(nation);
   nation.tradeRevenue = 0;
   nation.captivesAbolished = false;
+  // §4.1: technology levels, seeded where the 1804 gate holds (seedTech below).
+  nation.tech = new Array(TECH_IDS.length).fill(0);
 
   return derivePoliticalState(nation);
 }
@@ -240,6 +243,7 @@ export function createWorld({ seed = 1804, year = 1804, month = 2 } = {}) {
   world.records.worldLog = [seededDeclaration(clock)];
   seedTrade(world);
   seedIdeas(world);
+  seedTech(world);
   return world;
 }
 
@@ -457,6 +461,15 @@ export function assertInvariants(world, legacy = false) {
       }
       if (n.nationalQuestion && !Object.hasOwn(n.contradictions || {}, 'national-question')) {
         throw new Error(`${id}: nationalQuestion is true without a national-question entry`);
+      }
+      if (!Array.isArray(n.tech) || n.tech.length !== TECH_IDS.length) {
+        throw new Error(`${id}: tech must have ${TECH_IDS.length} entries`);
+      }
+      for (const level of n.tech) {
+        if (!Number.isFinite(level) || level < 0 || level > 1) {
+          throw new Error(`${id}: tech level is out of bounds`);
+        }
+        if (!isSixDp(level)) throw new Error(`${id}: tech level is not 6 dp`);
       }
     }
 

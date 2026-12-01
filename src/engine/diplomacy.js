@@ -19,7 +19,7 @@ import {
   structuralContext,
   trustOf,
 } from './relations.js';
-import { canFight, concludeWar, createWar, strength, termsAllowed } from './war.js';
+import { canFight, concludeWar, createWar, strengthWithTech, termsAllowed } from './war.js';
 
 // Spec 015 §6/§7 — diplomacy budget, scoring, acceptance, call-up and casus belli.
 
@@ -128,8 +128,8 @@ export function costNormalised(action) {
 }
 
 export function strengthRatio(world, a, b) {
-  const sa = strength(world.nations[a]);
-  const sb = strength(world.nations[b]);
+  const sa = strengthWithTech(world, world.nations[a]);
+  const sb = strengthWithTech(world, world.nations[b]);
   if (sa + sb <= 0) return 0.5;
   return sa / (sa + sb);
 }

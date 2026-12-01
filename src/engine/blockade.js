@@ -1,4 +1,5 @@
 import { round6 } from './util.js';
+import { techNavyFactor } from './technology.js';
 
 // Spec 016 §6 — blockade strength per war and its per-nation effects.
 // The snapshot is computed once at the top of `tickMonth` and is never persisted.
@@ -11,11 +12,14 @@ export const BLOCKADE_REVENUE_CUT = 0.5;
 export const BLOCKADE_LEGITIMACY_TARGET = 5;
 export const WORLD_LOG_CAP = 120;
 
+// §3.4: effective navy = stored navy × navy factor (tick-0 inert); stored navy is unchanged.
 export function maxNavyOf(world, ids) {
   let max = 0;
   for (const id of ids) {
     const nation = world.nations[id];
-    if (nation && nation.navy > max) max = nation.navy;
+    if (!nation) continue;
+    const effective = nation.navy * techNavyFactor(world, nation);
+    if (effective > max) max = effective;
   }
   return max;
 }

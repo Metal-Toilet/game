@@ -1,6 +1,7 @@
 import { clamp, round6 } from './util.js';
 import { DEMAND_PRIMARY, DEMAND_SECONDARY, debtRatioOf } from './interests.js';
 import { warBlockade } from './blockade.js';
+import { techNavyFactor, techWarFactor } from './technology.js';
 import {
   FLAGS,
   FLAG_MASK,
@@ -51,18 +52,26 @@ export function warMembers(war) {
   return [...war.sides.A, ...war.sides.B];
 }
 
+// §3.4: effective navy = stored navy × navy factor; stored `navy` is never mutated.
 export function navySide(world, ids) {
   let max = 0;
   for (const id of ids) {
     const nation = world.nations[id];
-    if (nation && nation.navy > max) max = nation.navy;
+    if (!nation) continue;
+    const effective = nation.navy * techNavyFactor(world, nation);
+    if (effective > max) max = effective;
   }
   return max;
 }
 
+// §3.4: war strength with the steel multiplier; base `strength` stays untouched.
+export function strengthWithTech(world, nation) {
+  return strength(nation) * techWarFactor(world, nation);
+}
+
 export function sideStrength(world, ids) {
   let total = 0;
-  for (const id of ids) total += strength(world.nations[id]);
+  for (const id of ids) total += strengthWithTech(world, world.nations[id]);
   return total;
 }
 
@@ -276,7 +285,7 @@ function distribute(world, ids, theatres) {
   const sum = values.reduce((total, value) => total + value, 0) || 1;
   const commits = new Map();
   for (const id of ids) {
-    const power = strength(world.nations[id]);
+    const power = strengthWithTech(world, world.nations[id]);
     const cap = 0.6 * power;
     const shares = values.map((value) => (power * value) / sum);
     let total = shares.reduce((left, right) => left + right, 0);

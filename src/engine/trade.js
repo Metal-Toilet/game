@@ -1,6 +1,7 @@
 import { FLAGS, PAIR_STRIDE, decodePairIndex, flagsOf, pairIndexFor, pairOrder } from './relations.js';
 import { seedBlockadeStrengths } from './blockade.js';
 import { round6 } from './util.js';
+import { techTradeFactor } from './technology.js';
 
 // §6.1: the canonical seed snapshot lives in blockade.js; re-exported for the
 // t=0 seeding path (single implementation, no divergent copy).
@@ -131,7 +132,7 @@ export function policyFactor(world, a, b, commodity, blockades = null) {
   const blockadeA = 1 - 0.7 * blockadeStrengthOf(blockades, a);
   const blockadeB = 1 - 0.7 * blockadeStrengthOf(blockades, b);
   const sanction = flags & FLAGS.tradeSanction ? 0 : 1;
-  return treaty * tariffImport * blockadeA * blockadeB * sanction;
+  return treaty * tariffImport * blockadeA * blockadeB * sanction * techTradeFactor(world, a, b);
 }
 
 export function flowFor(world, a, b, commodity, { nu = null, blockades = null } = {}) {
@@ -213,7 +214,7 @@ function policyOf(world, a, b, commodity, flags, blockades) {
   const blockadeA = 1 - 0.7 * blockadeStrengthOf(blockades, a);
   const blockadeB = 1 - 0.7 * blockadeStrengthOf(blockades, b);
   const sanction = flags & FLAGS.tradeSanction ? 0 : 1;
-  return treaty * tariffImport * blockadeA * blockadeB * sanction;
+  return treaty * tariffImport * blockadeA * blockadeB * sanction * techTradeFactor(world, a, b);
 }
 
 // §3.4 flow = ν · mass · comp · policy over the given partner set.

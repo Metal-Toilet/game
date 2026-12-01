@@ -16,6 +16,7 @@ import {
 import { applyTradeRevenue } from './prices.js';
 import { blockadeLegitimacyDelta, blockadeRevenueCut, computeBlockadeStrengths } from './blockade.js';
 import { ideaDemandDelta } from './ideas.js';
+import { techGrowthFactors } from './technology.js';
 
 const CONTRADICTION_INPUT = Object.fromEntries(CONTRADICTIONS.map((entry) => [entry.id, entry.input]));
 
@@ -42,11 +43,14 @@ function nationalQuestionLegitimacyDelta(nation) {
   return 0;
 }
 
-function tickNation(nation, blockades = null) {
-  nation.pop = round6(nation.pop * (1 + 0.0037 / 12));
+// §3.4: technology multipliers apply from the previous tick's levels; `tickMaterial` passes
+// `world = null`, so the 013 material gates stay inert (all factors are 1).
+function tickNation(world, nation, blockades = null) {
+  const tech = techGrowthFactors(world, nation);
+  nation.pop = round6(nation.pop * (1 + (0.0037 / 12) * tech.pop));
 
   const outputPerHead = 0.5 + nation.dev / 50;
-  nation.output = round6(nation.pop * outputPerHead);
+  nation.output = round6(nation.pop * outputPerHead * tech.output);
 
   const strength = blockadeStrengthOf(blockades, nation.id);
 
@@ -76,14 +80,24 @@ function tickNation(nation, blockades = null) {
   }
 
   nation.dev = round6(
-    clamp(nation.dev + (0.6 * (nation.capacity / 100) * (1 - nation.dev / 100)) / 12, 0, 100),
+    clamp(nation.dev + ((0.6 * (nation.capacity / 100) * (1 - nation.dev / 100)) / 12) * tech.dev, 0, 100),
   );
-  nation.urban = round6(clamp(nation.urban + (0.02 * (nation.dev - nation.urban)) / 12, 0, 100));
+  nation.urban = round6(
+    clamp(nation.urban + ((0.02 * (nation.dev - nation.urban)) / 12) * tech.urban, 0, 100),
+  );
   nation.literacy = round6(
-    clamp(nation.literacy + (0.3 * (nation.capacity / 100) * (1 - nation.literacy / 100)) / 12, 0, 100),
+    clamp(
+      nation.literacy + ((0.3 * (nation.capacity / 100) * (1 - nation.literacy / 100)) / 12) * tech.literacy,
+      0,
+      100,
+    ),
   );
   nation.capacity = round6(
-    clamp(nation.capacity + (0.5 * (nation.capacity / 100) * (1 - nation.capacity / 100)) / 12, 0, 100),
+    clamp(
+      nation.capacity + ((0.5 * (nation.capacity / 100) * (1 - nation.capacity / 100)) / 12) * tech.capacity,
+      0,
+      100,
+    ),
   );
 
   const fiscalSignal = clamp(
@@ -156,7 +170,7 @@ export function tickMaterial(world) {
     const nation = world.nations[id];
     if (nation.kind === 'unexplored') continue;
     if (!(nation.pop > 0)) continue;
-    tickNation(nation);
+    tickNation(null, nation);
     trackShortfall(nation);
   }
   return world;
@@ -206,7 +220,7 @@ export function tickMonth(world, options = {}) {
 
     // 1. material
     if (id === world.player) playerBefore = snapshot(nation);
-    tickNation(nation, blockades);
+    tickNation(world, nation, blockades);
     trackShortfall(nation);
 
     // 2. interests (drift), with the previous tick's idea demand deltas
