@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assertInvariants, createWorld } from '../../src/engine/state.js';
 import { createRng } from '../../src/engine/rng.js';
-import { FLAGS, findRelation, flagsOf } from '../../src/engine/relations.js';
+import { FLAGS, findRelation, flagsOf, pairOrder } from '../../src/engine/relations.js';
 import {
   HOME_BONUS_THRESHOLD,
   THEATRE_KINDS,
@@ -233,6 +233,45 @@ test('§8.2 declaration sides include client/domain dependents and flag every cr
     }
   }
   assert.equal(assertInvariants(world), true);
+});
+
+test('§8.2 sides drop a dependent already at war with the opposite side', () => {
+  const world = fresh();
+  // A prior war between two dependents flags the pair atWar before the parents fight.
+  createWar(world, {
+    attacker: 'Regency of Tunis',
+    defender: 'Martinique',
+    casusBelli: [{ kind: 'colonial_rivalry', from: 'Regency of Tunis', target: 'Martinique' }],
+  });
+
+  const sides = buildSides(world, 'Ottoman Empire', 'France');
+  assert.ok(sides.A.includes('Ottoman Empire'));
+  assert.ok(sides.B.includes('France'));
+  assert.ok(!sides.A.includes('Regency of Tunis'), 'conflicting A dependent must be dropped');
+  assert.ok(sides.B.includes('Martinique'), 'the explicit belligerent side keeps its dependent');
+
+  const war = createWar(world, {
+    attacker: 'Ottoman Empire',
+    defender: 'France',
+    casusBelli: [{ kind: 'rivalry', from: 'Ottoman Empire', target: 'France' }],
+  });
+  assert.deepEqual(war.sides, sides);
+  assert.equal(assertInvariants(world), true);
+
+  const { ids } = pairOrder();
+  for (const entry of world.relations) {
+    if (!(entry[3] & FLAGS.atWar)) continue;
+    const i = Math.floor(entry[0] / 333);
+    const j = entry[0] - i * 333;
+    const a = ids[i];
+    const b = ids[j];
+    const count = world.wars.filter(
+      (candidate) =>
+        (candidate.sides.A.includes(a) && candidate.sides.B.includes(b)) ||
+        (candidate.sides.B.includes(a) && candidate.sides.A.includes(b)),
+    ).length;
+    assert.equal(count, 1, `atWar pair ${a}/${b} belongs to ${count} wars`);
+  }
 });
 
 test('§8.5 white peace sets the non-aggression intent and records 24 months', () => {

@@ -7,6 +7,7 @@ import {
   RECOGNITION,
   clearFlags,
   findRelation,
+  flagsOf,
   gridMeta,
   pairKey,
   pairOrder,
@@ -664,8 +665,15 @@ export function buildSides(world, attacker, defender) {
   // The explicit belligerents always stay on their own side; only dependents that
   // point at both sides are dropped (§8.2). Keeping them prevents an empty side when
   // a dependent declares on its own domain root.
-  const sideA = [attacker, ...[...inA].filter((id) => id !== attacker && !inB.has(id))];
-  const sideB = [defender, ...[...inB].filter((id) => id !== defender && !inA.has(id))];
+  const depA = [...inA].filter((id) => id !== attacker && !inB.has(id));
+  const depB = [...inB].filter((id) => id !== defender && !inA.has(id));
+  // §8.4: a dependent already at war with an opposite-side member must not be pulled
+  // into this war, or the same atWar pair would belong to two wars. The dependent is
+  // dropped, never the explicit belligerent: A dependents are filtered against every
+  // possible B member first, then B dependents against the kept A side.
+  const atWar = (x, y) => Boolean(flagsOf(world, x, y) & FLAGS.atWar);
+  const sideA = [attacker, ...depA.filter((id) => ![defender, ...depB].some((other) => atWar(id, other)))];
+  const sideB = [defender, ...depB.filter((id) => !sideA.some((other) => atWar(id, other)))];
   return { A: sideA, B: sideB };
 }
 
