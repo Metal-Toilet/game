@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assertInvariants, createWorld } from '../../src/engine/state.js';
-import { FLAGS, findRelation, flagsOf, stanceOf, trustOf } from '../../src/engine/relations.js';
+import {
+  FLAGS,
+  findRelation,
+  flagsOf,
+  pairOrder,
+  setFlags,
+  setStance,
+  stanceOf,
+  trustOf,
+} from '../../src/engine/relations.js';
 import {
   CASUS_WEIGHTS,
   DIPLO_CD,
@@ -21,7 +30,7 @@ import {
   declareWar,
   diploBudget,
 } from '../../src/engine/diplomacy.js';
-import { advanceWar } from '../../src/engine/war.js';
+import { advanceWar, createWar } from '../../src/engine/war.js';
 import { createRng } from '../../src/engine/rng.js';
 import { tickMonth } from '../../src/engine/tick.js';
 import { buildContext } from '../../src/engine/diplomacy.js';
@@ -124,6 +133,42 @@ test('§8.4 call-up joins a willing ally and breaks a refusing one', () => {
   assert.ok(!refusedWar.sides.B.includes('Spain'));
   assert.equal(flagsOf(refusing, 'Spain', 'France') & FLAGS.alliance, 0);
   assert.equal(trustOf(refusing, 'Spain', 'France'), 5);
+});
+
+test('§8.4 call-up skips an ally already at war with a member of the war', () => {
+  const world = fresh();
+  const war = world.wars[0];
+  assert.deepEqual(callUpAllies(world, war), ['Spain']);
+  assert.ok(flagsOf(world, 'Spain', 'United Kingdom') & FLAGS.atWar);
+
+  // Spain (now at war with the UK) is allied to Portugal, which the UK attacks in a second war.
+  setStance(world, 'Spain', 'Portugal', 30, 60);
+  setFlags(world, 'Spain', 'Portugal', FLAGS.alliance);
+  const second = createWar(world, {
+    attacker: 'United Kingdom',
+    defender: 'Portugal',
+    casusBelli: [{ kind: 'rivalry', from: 'United Kingdom', target: 'Portugal' }],
+  });
+
+  const joiners = callUpAllies(world, second, []);
+  assert.deepEqual(joiners, []);
+  assert.ok(!second.sides.B.includes('Spain'));
+  assert.equal(assertInvariants(world), true);
+
+  const { ids } = pairOrder();
+  for (const entry of world.relations) {
+    if (!(entry[3] & FLAGS.atWar)) continue;
+    const i = Math.floor(entry[0] / 333);
+    const j = entry[0] - i * 333;
+    const a = ids[i];
+    const b = ids[j];
+    const count = world.wars.filter(
+      (candidate) =>
+        (candidate.sides.A.includes(a) && candidate.sides.B.includes(b)) ||
+        (candidate.sides.B.includes(a) && candidate.sides.A.includes(b)),
+    ).length;
+    assert.equal(count, 1, `atWar pair ${a}/${b} belongs to ${count} wars`);
+  }
 });
 
 test('§6.1/§7 declaration effects and invariants', () => {

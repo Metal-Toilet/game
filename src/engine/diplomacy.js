@@ -512,6 +512,17 @@ export function callUpAllies(world, war, events = [], hostile = null) {
     if (!ally || defenderSide.has(ally) || attackerSide.has(ally)) continue;
     const nation = world.nations[ally];
     if (!canFight(nation)) continue;
+    // §8.4 guard: an ally already at war with any member of this war (either side)
+    // cannot join again, or createWar would store the same atWar pair under two wars.
+    let atWarWithMember = false;
+    for (const member of [...war.sides.A, ...war.sides.B]) {
+      if (member === ally) continue;
+      if (flagsOf(world, ally, member) & FLAGS.atWar) {
+        atWarWithMember = true;
+        break;
+      }
+    }
+    if (atWarWithMember) continue;
     if (flagsOf(world, ally, war.sides.A[0]) & FLAGS.alliance) continue;
     const callup =
       trustOf(world, ally, defender) +
