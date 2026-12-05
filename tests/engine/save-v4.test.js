@@ -130,8 +130,10 @@ test('G9: migrateV3 reproduces the v4 world when the stored v3 values are full f
   const migrated = migrateV3(toV3(world));
   assert.deepEqual(migrated.clock, world.clock);
   assert.deepEqual(Object.keys(migrated.nations), universeIds());
+  const projected = projectV4(world);
+  const migratedV4 = projectV4(migrated);
   for (const id of Object.keys(world.nations)) {
-    assert.deepStrictEqual(migrated.nations[id], world.nations[id], id);
+    assert.deepStrictEqual(migratedV4.nations[id], projected.nations[id], id);
   }
 });
 

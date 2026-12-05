@@ -36,10 +36,10 @@ function tradeValue(routes) {
   return routes.reduce((total, [, , flow]) => total + flow, 0);
 }
 
-test('G1: v6 trade schema — tariffs, prices, ref, pairs, routes and nu', () => {
+test('G1: v7 trade schema — tariffs, prices, ref, pairs, routes and nu', () => {
   const trade = world.trade;
-  assert.equal(world.version, 6);
-  assert.equal(world.engine, 4);
+  assert.equal(world.version, 7);
+  assert.equal(world.engine, 5);
   assert.equal(PARTNER_K, 6);
   assert.deepEqual(world.nonAggression, []);
   assert.ok(Number.isFinite(trade.nu) && trade.nu > 0);

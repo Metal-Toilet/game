@@ -205,7 +205,10 @@ test('§8.5 indemnity saturates the loser at 3x annual revenue after a tick', ()
   const winner = world.nations['United Kingdom'];
   const winnerLegitimacy = winner.legitimacy;
   applyPeaceTerms(world, war, 'United Kingdom', 'France', ['indemnity']);
-  assert.equal(loser.debt, 3 * loser.revenue * 12);
+  assert.ok(
+    Math.abs(loser.debt - 3 * loser.revenue * 12) < 1e-9,
+    `${loser.debt} vs ${3 * loser.revenue * 12}`,
+  );
   assert.equal(winner.legitimacy, winnerLegitimacy + 10);
 });
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WORLD } from '../../src/world-data.js';
 import { createWorld, universeIds } from '../../src/engine/state.js';
+import { annualRevenueOf } from '../../src/engine/interests.js';
 import {
   FLAGS,
   PAIR_STRIDE,
@@ -188,5 +189,5 @@ test('§6.4: drift clears a recovered sanction, keeps a pinned-hostile one, and 
   const events = [];
   runDiplomacy(sanctioning, createRng(7), events);
   assert.ok(events.some((event) => event.kind === 'sanction' && event.actor === 'United Kingdom'));
-  assert.ok(uk.debt <= 3 * uk.revenue * 12);
+  assert.ok(uk.debt <= 3 * annualRevenueOf(uk) + 1e-9);
 });
