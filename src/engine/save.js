@@ -11,9 +11,17 @@ import {
   seededWar,
   universeIds,
 } from './state.js';
-import { FLAGS, PAIR_STRIDE, RECOGNITION, WAR_STATUS, initRelations } from './relations.js';
-import { initialTariffs, seedTrade } from './trade.js';
+import { FLAGS, FLAG_MASK, PAIR_STRIDE, RECOGNITION, WAR_STATUS, initRelations } from './relations.js';
+import { COMMODITY_COUNT, initialTariffs, maxPairIndex, seedTrade } from './trade.js';
 import { hashString, round6, stableStringify } from './util.js';
+import {
+  SOCIAL_ADOPT,
+  ideaSocial,
+  nationalQuestionGate,
+  nationalQuestionTarget,
+  seedIdeas,
+} from './ideas.js';
+import { seedTech } from './technology.js';
 import { WORLD } from '../world-data.js';
 
 export class SaveError extends Error {
@@ -195,10 +203,10 @@ export function encodeV4(world) {
   return stableStringify(out);
 }
 
-function assertV5Invariants(data) {
+// Shared v5/v6 body validation (everything after the version/engine header). The flag mask is
+// a parameter so the v5 profile keeps 127 while the v6 profile accepts the 016 tradeSanction bit.
+function assertV5Body(data, flagMask) {
   if (!data || typeof data !== 'object') throw new Error('save state must be an object');
-  if (data.version !== 5) throw new Error(`unsupported state version: ${data.version}`);
-  if (data.engine !== 3) throw new Error(`unsupported engine version: ${data.engine}`);
   if (!data.clock || !data.nations) throw new Error('world state is missing clock or nations');
   if (!data.records || !data.meta) throw new Error('world state is missing records or meta');
   if (!Array.isArray(data.relations)) throw new Error('world.relations is not an array');
@@ -323,7 +331,7 @@ function assertV5Invariants(data) {
       throw new Error(`relation ${value} is not 6 dp`);
     }
     // §9.3: the v5 profile keeps mask 127, so a bit-128 flag stays malformed in v5.
-    if (!Number.isInteger(flags) || flags < 0 || (flags & ~V5_FLAG_MASK) !== 0) {
+    if (!Number.isInteger(flags) || flags < 0 || (flags & ~flagMask) !== 0) {
       throw new Error(`relation ${value} flags are invalid`);
     }
     if (flags === 0 && Math.abs(stance) < 10) throw new Error(`relation ${value} should not be stored`);
@@ -338,6 +346,98 @@ function assertV5Invariants(data) {
         if (!Object.hasOwn(data.nations, id)) throw new Error(`${war.id}: unknown belligerent ${id}`);
       }
     }
+  }
+}
+
+function assertV5Invariants(data) {
+  if (!data || typeof data !== 'object') throw new Error('save state must be an object');
+  if (data.version !== 5) throw new Error(`unsupported state version: ${data.version}`);
+  if (data.engine !== 3) throw new Error(`unsupported engine version: ${data.engine}`);
+  assertV5Body(data, V5_FLAG_MASK);
+}
+
+// Spec 017 §4.2: v6 profile — the 016 body plus tariffs/tradeRevenue/captivesAbolished and the
+// v6 trade/non-aggression tables; no v7 tech/ideas/nationalQuestion.
+export function assertV6Invariants(data) {
+  if (!data || typeof data !== 'object') throw new Error('save state must be an object');
+  if (data.version !== 6) throw new Error(`unsupported state version: ${data.version}`);
+  if (data.engine !== 4) throw new Error(`unsupported engine version: ${data.engine}`);
+  assertV5Body(data, FLAG_MASK);
+  for (const id of Object.keys(data.nations).sort()) {
+    const nation = data.nations[id];
+    if (!Array.isArray(nation.tariffs) || nation.tariffs.length !== COMMODITY_COUNT) {
+      throw new Error(`${id}: tariffs is invalid`);
+    }
+    for (const rate of nation.tariffs) {
+      if (!Number.isInteger(rate) || rate < 0 || rate > 40) {
+        throw new Error(`${id}: tariffs is out of bounds`);
+      }
+    }
+    if (!Number.isFinite(nation.tradeRevenue) || nation.tradeRevenue < 0) {
+      throw new Error(`${id}: tradeRevenue is invalid`);
+    }
+    if (typeof nation.captivesAbolished !== 'boolean') {
+      throw new Error(`${id}: captivesAbolished is invalid`);
+    }
+  }
+  assertV6Trade(data);
+}
+
+function assertV6Trade(data) {
+  if (!Array.isArray(data.nonAggression)) throw new Error('world.nonAggression is not an array');
+  let previousExpiry = -1;
+  for (const entry of data.nonAggression) {
+    if (!Array.isArray(entry) || entry.length !== 2) {
+      throw new Error('nonAggression entry has the wrong shape');
+    }
+    const [pair, expiry] = entry;
+    if (!Number.isInteger(pair) || pair <= previousExpiry) {
+      throw new Error('nonAggression is not sorted and unique');
+    }
+    previousExpiry = pair;
+    if (!expiry || !Number.isInteger(expiry.year) || !Number.isInteger(expiry.month)) {
+      throw new Error('nonAggression expiry date is invalid');
+    }
+  }
+
+  const trade = data.trade;
+  if (!trade || typeof trade !== 'object') throw new Error('world.trade is missing');
+  if (!Number.isFinite(trade.nu) || !(trade.nu > 0)) throw new Error('trade.nu is invalid');
+  for (const key of ['prices', 'ref']) {
+    if (!Array.isArray(trade[key]) || trade[key].length !== COMMODITY_COUNT) {
+      throw new Error(`trade.${key} is invalid`);
+    }
+    for (const value of trade[key]) {
+      if (!Number.isFinite(value)) throw new Error(`trade.${key} has a non-finite entry`);
+    }
+  }
+  if (!Array.isArray(trade.pairs)) throw new Error('trade.pairs is not an array');
+  let previousPair = -1;
+  for (const pair of trade.pairs) {
+    if (!Number.isInteger(pair) || pair <= previousPair || pair > maxPairIndex()) {
+      throw new Error('trade.pairs is invalid');
+    }
+    previousPair = pair;
+  }
+  const pairSet = new Set(trade.pairs);
+  if (!Array.isArray(trade.routes)) throw new Error('trade.routes is not an array');
+  let lastPair = -1;
+  let lastCommodity = -1;
+  for (const entry of trade.routes) {
+    if (!Array.isArray(entry) || entry.length !== 3) {
+      throw new Error('trade.routes entry has the wrong shape');
+    }
+    const [pair, commodity, flow] = entry;
+    if (!pairSet.has(pair)) throw new Error(`trade.routes pair ${pair} is not in trade.pairs`);
+    if (!Number.isInteger(commodity) || commodity < 0 || commodity >= COMMODITY_COUNT) {
+      throw new Error('trade.routes commodity is invalid');
+    }
+    if (pair < lastPair || (pair === lastPair && commodity <= lastCommodity)) {
+      throw new Error('trade.routes is not sorted and unique');
+    }
+    lastPair = pair;
+    lastCommodity = commodity;
+    if (!Number.isFinite(flow) || !(flow > 0)) throw new Error('trade.routes flow is invalid');
   }
 }
 
@@ -356,6 +456,23 @@ function encodeNationV6(nation) {
   out.tariffs = [...nation.tariffs];
   out.tradeRevenue = round6(nation.tradeRevenue);
   out.captivesAbolished = Boolean(nation.captivesAbolished);
+  return out;
+}
+
+// Spec 017 §4.2: the v7 nation adds technology, the persisted nationalQuestion boolean and the
+// sparse per-interest idea presence. The shared encodeNationV4 base keeps dropping all three, so
+// the v5/v6 projections stay their own field sets.
+function encodeNationV7(nation) {
+  const out = encodeNationV6(nation);
+  out.tech = nation.tech.map((level) => round6(level));
+  out.nationalQuestion = Boolean(nation.nationalQuestion);
+  for (const id of Object.keys(nation.interests).sort()) {
+    const encoded = {};
+    for (const idea of Object.keys(nation.interests[id].ideas ?? {}).sort()) {
+      encoded[idea] = round6(nation.interests[id].ideas[idea]);
+    }
+    out.interests[id].ideas = encoded;
+  }
   return out;
 }
 
@@ -390,7 +507,9 @@ function encodeWorldV6Body(world) {
 }
 
 export function encodeV6(world) {
-  if (world.version !== 6) throw new SaveError(`encodeV6 cannot encode version ${world.version}`);
+  if (world.version !== 6 && world.version !== 7) {
+    throw new SaveError(`encodeV6 cannot encode version ${world.version}`);
+  }
   return stableStringify(encodeWorldV6Body(world));
 }
 
@@ -404,11 +523,111 @@ export function decodeV6(json) {
   if (!data || data.version !== 6) throw new SaveError(`unsupported save version: ${data && data.version}`);
   if (data.engine !== 4) throw new SaveError(`unsupported save engine: ${data.engine}`);
   try {
+    assertV6Invariants(data);
+  } catch (error) {
+    throw new SaveError(`invalid save state: ${error.message}`);
+  }
+  return data;
+}
+
+// Spec 017 §4.2: canonical v7 body (engine 5), the live world after A/B.
+function encodeWorldV7Body(world) {
+  const out = {
+    version: 7,
+    engine: 5,
+    clock: encodeClock(world.clock),
+    player: world.player,
+    nations: {},
+    meta: { ...encodeMeta(world.meta), gridMetaHash: world.meta.gridMetaHash },
+    relations: encodeRelations(world.relations),
+    wars: roundDeep(world.wars),
+    nonAggression: encodeNonAggression(world.nonAggression),
+    trade: encodeTradeV6(world.trade),
+    records: {
+      bulletins: roundDeep(world.records.bulletins),
+      history: roundDeep(world.records.history),
+      outcomes: roundDeep(world.records.outcomes),
+      worldLog: roundDeep(world.records.worldLog),
+      instrumentCounts: roundDeep(world.records.instrumentCounts),
+    },
+  };
+  for (const id of Object.keys(world.nations).sort()) {
+    out.nations[id] = encodeNationV7(world.nations[id]);
+  }
+  return out;
+}
+
+export function encodeV7(world) {
+  if (world.version !== 7) throw new SaveError(`encodeV7 cannot encode version ${world.version}`);
+  return stableStringify(encodeWorldV7Body(world));
+}
+
+export function decodeV7(json) {
+  let data;
+  try {
+    data = JSON.parse(json);
+  } catch (error) {
+    throw new SaveError(`invalid save JSON: ${error.message}`);
+  }
+  if (!data || data.version !== 7) throw new SaveError(`unsupported save version: ${data && data.version}`);
+  if (data.engine !== 5) throw new SaveError(`unsupported save engine: ${data.engine}`);
+  try {
     assertInvariants(data);
   } catch (error) {
     throw new SaveError(`invalid save state: ${error.message}`);
   }
   return data;
+}
+
+// Spec 017 §4.2: v6 → v7. Validate with the v6 profile, seed technology before seedTrade (so a
+// mid-game migration sees the moved levels), seed ideas from the current conditions, add the
+// national question where the social/structural gates hold; clock/player/meta/wars/relations/
+// nonAggression/records are preserved. Deterministic (two runs are byte-identical).
+export function migrateV6(v6) {
+  if (!v6 || typeof v6 !== 'object') throw new SaveError('invalid v6 save');
+  if (v6.version !== 6) throw new SaveError(`migrateV6 requires version 6, got ${v6.version}`);
+  if (v6.engine !== 4) throw new SaveError(`migrateV6 requires engine 4, got ${v6.engine}`);
+  try {
+    assertV6Invariants(v6);
+  } catch (error) {
+    throw new SaveError(`invalid v6 save state: ${error.message}`);
+  }
+
+  const world = structuredClone(v6);
+  world.version = 7;
+  world.engine = 5;
+  for (const id of Object.keys(world.nations).sort()) {
+    const nation = world.nations[id];
+    nation.tech = new Array(8).fill(0);
+    nation.nationalQuestion = false;
+  }
+  seedTech(world);
+  seedTrade(world);
+  seedIdeas(world);
+  addMigratedNationalQuestion(world);
+  return world;
+}
+
+function addMigratedNationalQuestion(world) {
+  for (const id of Object.keys(world.nations).sort()) {
+    const nation = world.nations[id];
+    if (nation.kind === 'unexplored' || !(nation.pop > 0)) continue;
+    if (ideaSocial(world, nation, 'nationalism') < SOCIAL_ADOPT) continue;
+    if (!nationalQuestionGate(nation)) continue;
+    const input = nationalQuestionTarget(world, nation);
+    nation.contradictions['national-question'] = {
+      intensity: input,
+      organisation: round6(0.5 * input),
+    };
+    nation.contradictions = sortContradictionKeys(nation.contradictions);
+    nation.nationalQuestion = true;
+  }
+}
+
+function sortContradictionKeys(contradictions) {
+  const out = {};
+  for (const id of Object.keys(contradictions).sort()) out[id] = contradictions[id];
+  return out;
 }
 
 // v5 body for genuine v5 data; a v6 world is projected so the v5 codec keeps working on
@@ -431,19 +650,19 @@ function encodeWorldV5Body(world) {
       instrumentCounts: roundDeep(world.records.instrumentCounts),
     },
   };
-  if (world.version === 6) {
+  if (world.version >= 6) {
     out.nonAggression = encodeNonAggression(world.nonAggression);
     out.trade = encodeTradeV6(world.trade);
   }
   for (const id of Object.keys(world.nations).sort()) {
     out.nations[id] =
-      world.version === 6 ? encodeNationV6(world.nations[id]) : encodeNationV5(world.nations[id]);
+      world.version >= 6 ? encodeNationV6(world.nations[id]) : encodeNationV5(world.nations[id]);
   }
   return out;
 }
 
 export function encodeV5(world) {
-  if (world.version !== 5 && world.version !== 6) {
+  if (world.version !== 5 && world.version !== 6 && world.version !== 7) {
     throw new SaveError(`encodeV5 cannot encode version ${world.version}`);
   }
   return stableStringify(encodeWorldV5Body(world));
@@ -468,7 +687,7 @@ export function decodeV5(json) {
   if (data.trade !== undefined || data.nonAggression !== undefined) {
     const v6 = { ...data, version: 6, engine: 4 };
     try {
-      assertInvariants(v6);
+      assertV6Invariants(v6);
     } catch (error) {
       throw new SaveError(`invalid save state: ${error.message}`);
     }
