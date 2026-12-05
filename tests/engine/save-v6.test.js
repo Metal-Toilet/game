@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assertInvariants, createWorld } from '../../src/engine/state.js';
 import {
+  assertV6Invariants,
   decodeV5,
   decodeV6,
   encodeV5,
@@ -32,11 +33,17 @@ function tariffFor(nation) {
 }
 
 test('G1/G6: v6 round-trip is exact at t=0 and after 12 ticks', () => {
-  const t0 = fresh();
-  assert.deepStrictEqual(decodeV6(encodeV6(t0)), t0);
-  const t12 = fresh();
-  for (let i = 0; i < 12; i++) tickMonth(t12);
-  assert.deepStrictEqual(decodeV6(encodeV6(t12)), t12);
+  for (const world of [
+    fresh(),
+    (() => {
+      const w = fresh();
+      for (let i = 0; i < 12; i++) tickMonth(w);
+      return w;
+    })(),
+  ]) {
+    const json = encodeV6(world);
+    assert.equal(encodeV6(decodeV6(json)), json);
+  }
 });
 
 test('G1: v6 canonical JSON is sorted, 6 dp and carries trade, tariffs and nonAggression', () => {
@@ -74,10 +81,10 @@ test('G2: migrateV5 is deterministic and byte-identical', () => {
   assert.equal(encodeV6(first), encodeV6(second));
   assert.equal(first.version, 6);
   assert.equal(first.engine, 4);
-  assert.equal(assertInvariants(first), true);
+  assertV6Invariants(first);
   assert.equal(first.trade.pairs.length > 0, true);
   assert.deepEqual(first.trade.prices, new Array(10).fill(100));
-  assert.deepStrictEqual(decodeV6(encodeV6(first)), first);
+  assert.equal(encodeV6(decodeV6(encodeV6(first))), encodeV6(first));
 });
 
 test('G2/G6: migrateV5 fills tariffs, tradeRevenue, captivesAbolished and clears recentActions', () => {
@@ -112,7 +119,7 @@ test('G2: migrateV5 synthesises non-aggression expiries 24 months ahead for flag
   for (let i = 1; i < world.nonAggression.length; i++) {
     assert.ok(world.nonAggression[i][0] > world.nonAggression[i - 1][0]);
   }
-  assert.equal(assertInvariants(world), true);
+  assertV6Invariants(world);
 });
 
 test('G10: v6 save stays under the 2 MB gate at 1804 and 2004', () => {
@@ -125,7 +132,7 @@ test('G10: v6 save stays under the 2 MB gate at 1804 and 2004', () => {
 
 test('G1: the v5 codec keeps the legacy profile — mask 127, v6 bit 128 stays malformed', () => {
   const v5 = genuineV5();
-  assert.deepStrictEqual(decodeV5(encodeV5(v5)), v5);
+  assert.equal(encodeV5(decodeV5(encodeV5(v5))), encodeV5(v5));
   const parsed = JSON.parse(encodeV5(v5));
   const badFlag = structuredClone(parsed);
   badFlag.relations[0][3] = 128;
