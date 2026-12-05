@@ -55,7 +55,7 @@ The 2400 log is expected to show a reactionary equilibrium with a liberal consti
 | K5  | National-question insert lacked `stateNationalism`, initial intensity/organisation and the bulletin kind        | Pinned `stateNationalism = share(nationalism)`, `intensity = nationalQuestionInput`, `organisation = 0.5·intensity`, insert+`sortKeys`, bulletin kind `contradiction_tier` (player only) |
 | K6  | `tick.js` was in no worker list; `state.test.js` version bump unassigned; G15 fix-commit slot missing           | A owns `tick.js` idea/national-question hooks and the v7/engine-5 `state.test.js` bump; two pre-A fix commits pinned; B owns `diplomacy.js` after them                                   |
 
-## Round 2 — non-blocking (15)
+## Round 2 — non-blocking (16)
 
 | id  | Issue                                                                  | Resolution                                                                                                                    |
 | --- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |

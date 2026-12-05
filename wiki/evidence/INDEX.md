@@ -24,5 +24,5 @@ Screenshots and logs referenced inside these reports lived under `/tmp/opencode/
 | 016 | trade-blockade | spec attack | two rounds, 12 blockers + 19 non-blocking, all resolved |
 | 016 | trade-blockade | phase close | CLEAN; G1–G12; 199 engine + 17 Playwright; v6 1.34/1.41 MB |
 | 017 | ideas-technology | spike | B-prime 1804 anchors; reactionary 2400 equilibrium; 3C 42/42; save 1.61 MB @2004 |
-| 017 | ideas-technology | spec attack | two rounds, 7 + 6 blockers and 15 + 15 non-blocking, all resolved |
+| 017 | ideas-technology | spec attack | two rounds, 7 + 6 blockers and 15 + 16 non-blocking, all resolved |
 | 017 | ideas-technology | phase close | CLEAN; G1–G15; full engine + 17 Playwright; v7 save 1.61 MB |
