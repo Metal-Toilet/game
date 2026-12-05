@@ -14,6 +14,7 @@ import {
   voteFor,
 } from '../../src/engine/interests.js';
 import { ideologyBiasFor } from '../../src/engine/politics.js';
+import { ideaBiasFor } from '../../src/engine/ideas.js';
 import { INSTRUMENTS, INSTRUMENT_IDS } from '../../src/engine/instruments.js';
 import {
   AFFORDABILITY_FLOOR,
@@ -232,6 +233,7 @@ test('§5 utility matches the pinned formula term by term', () => {
     total += vote;
   }
   const bias = ideologyBiasFor(nation.regime);
+  const ideaBias = ideaBiasFor(null, nation);
   for (const instrument of INSTRUMENTS) {
     const f = feasibilityOf(nation, instrument);
     if (!(f > 0)) {
@@ -246,7 +248,9 @@ test('§5 utility matches the pinned formula term by term', () => {
       Object.hasOwn(instrument.principal, 'expression') ||
       Object.hasOwn(instrument.principal, 'organisation');
     const pressure = names ? 1 + (0.5 * nation.contradictions[principal].intensity) / 100 : 1;
-    const expected = alignment * f * bias[instrument.family] * pressure + (0.02 * nation.capacity) / 100;
+    const expected =
+      alignment * f * bias[instrument.family] * (ideaBias[instrument.id] ?? 1) * pressure +
+      (0.02 * nation.capacity) / 100;
     close(utilityOf(nation, instrument), expected, instrument.id);
   }
 });
