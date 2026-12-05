@@ -1,6 +1,6 @@
 # Spec 018 — Regime transitions (stage 3.5: the state becomes an outcome)
 
-Status: **attacked → amended (material-project score)** · Author: orchestration session 2026-12-05 · Baseline: git tag `spec-017-clean` · Evidence: `wiki/evidence/018-spec-attack-REPORT.md`; spike pending `wiki/evidence/018-spike-REPORT.md`
+Status: **attacked → amended → spike FAIL (calibration decision pending)** · Author: orchestration session 2026-12-05 · Baseline: git tag `spec-017-clean` · Evidence: `wiki/evidence/018-spec-attack-REPORT.md`, `wiki/evidence/018-spike-REPORT.md`
 Related: ADR-005 (framework), ADR-006 §1–§4/§8 (state, tick, cabinet, observability), spec 013 (engine core), spec 014 (interests/cabinets), spec 015 (relations/war), spec 016 (trade), spec 017 (ideas/technology, save v7).
 Scope: ADR-006 stage 3.5, **regime transitions**. Decouple regime (institutions) from ideology (doctrine); nine regimes and seven doctrines; emergent capture, concession and rupture; live ruling bloc; access/legal convergence; thin counterrevolution; gated autonomy; defeat as an accelerant; player capture stance; save v8. Headless `src/engine/` only. Git baseline and commit protocol.
 **Out of scope:** the player layer and UI (019); the full 8C side-switch (019); sovereignty, independence, `kind` change, territory, ownership, secession (019+); foreign-imposed regimes and foreign patrons (019+); international recognition changes (019); any trade mechanic change (016 owns it); any new war mechanic (015 owns it); date scripting. **019 flags carried forward:** player layer, 8C-full restoration side-switch, independence and recognition, imposed regimes, dynamic ownership. No terminal loss: capture transforms the situation; the session continues.
@@ -498,6 +498,8 @@ The spike runs a scratch copy of the v8 model (or a worker-owned `src/engine/` b
 - No date term in any gate; no transition at t=0; 1804 anchors exact.
 
 **Spike report:** `wiki/evidence/018-spike-REPORT.md` with the measured table, pinned constants and any amendments.
+
+**Spike result (2026-12-05): FAIL.** The material-project score produces **52 durable non-reaction doctrine governments** (280 reactionary, 40 mercantile, 11 liberal, 1 customary at 2004), but the idea axis is still reaction-dominant (**321/332**, mean **86.60** vs the v7 baseline 83.58) and there are **0 ruptures, 0 restorations, 0 autonomy grants**. Diagnostics: the rupture challenger lead never reaches 0.10 (`leadOK=0`); `RESTORATION_RATIO=1.0` fails 185/185 attempts (0.8 yields 53/185); autonomy is blocked by the absence of nationalist captures, not the 0.40 gate. The next lever for the idea axis is the doctrine weight table (reaction 1.5) and the number of reactionary conversions, not another base-table tune.
 
 ## 11. Risks, residuals and out of scope
 

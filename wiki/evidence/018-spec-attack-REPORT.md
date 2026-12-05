@@ -64,4 +64,5 @@ The pinned gate (decision 3D) cannot do the job it was written for.
 
 - Theory scratch: `/tmp/opencode/018-attack-theory/{seed-probe,trajectory-probe,transitions-sim,org-probe}.mjs`.
 - Implementation measurements: `/tmp/opencode/018-attack-impl/` (call-site inventory, save-size projection, tick-1 capture count).
+- Spike: `wiki/evidence/018-spike-REPORT.md` (presence-only, material-project, tuned material; FAIL on the idea axis; mechanical fixes identified).
 - Measured seed/regime/idea histograms reproduced in the phase log above.
