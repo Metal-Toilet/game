@@ -19,6 +19,7 @@ import {
   ideaSocial,
   nationalQuestionGate,
   nationalQuestionTarget,
+  primeShareCache,
   seedIdeas,
 } from './ideas.js';
 import { seedTech } from './technology.js';
@@ -577,6 +578,7 @@ export function decodeV7(json) {
   } catch (error) {
     throw new SaveError(`invalid save state: ${error.message}`);
   }
+  primeShareCache(data);
   return data;
 }
 

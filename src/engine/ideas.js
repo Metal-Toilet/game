@@ -11,6 +11,9 @@ const IDEA_SORTED = [...IDEA_IDS].sort();
 const IDEA_SORTED_INDEX = IDEA_SORTED.map((idea) => IDEA_IDS.indexOf(idea));
 const IDEA_INDEX = Object.fromEntries(IDEA_IDS.map((idea, index) => [idea, index]));
 const IDEA_COUNT = IDEA_IDS.length;
+// Tick-local share cache: cabinet bias runs before the ideas step, so it reuses the
+// previous step's shares instead of recomputing the full view. WeakMap keeps it out of state.
+const SHARE_CACHE = new WeakMap();
 
 // §2.5 adoption thresholds and rates.
 export const PRESENCE_FLOOR = 10;
@@ -268,6 +271,15 @@ export function seedPresence(nation, idea, interestId) {
   return raw > 0 ? Math.max(PRESENCE_FLOOR, round6(raw)) : 0;
 }
 
+export function primeShareCache(world) {
+  for (const id of Object.keys(world.nations)) {
+    const nation = world.nations[id];
+    if (nation.kind === 'unexplored' || !(nation.pop > 0)) continue;
+    SHARE_CACHE.set(nation, Float64Array.from(nationalView(nation).shares));
+  }
+  return world;
+}
+
 export function seedIdeas(world) {
   for (const id of Object.keys(world.nations).sort()) {
     const nation = world.nations[id];
@@ -282,6 +294,7 @@ export function seedIdeas(world) {
       entry.ideas = sortIdeas(ideas);
     }
   }
+  primeShareCache(world);
   return world;
 }
 
@@ -483,20 +496,21 @@ function printFactorOf(nation) {
 // §2.5 soft instrument bias vector, one value per affinity instrument plus the conditional
 // abolition row. Per-context: the shared regime table is never mutated.
 export function ideaBiasFor(world, nation) {
-  const view = nationalView(nation);
+  const cached = SHARE_CACHE.get(nation);
+  const shares = cached ?? nationalView(nation).shares;
   const bias = {};
   for (const instrument of Object.keys(INSTRUMENT_AFFINITY).sort()) {
     let sum = 0;
     for (let k = 0; k < IDEA_COUNT; k++) {
-      sum += ((INSTRUMENT_AFFINITY[instrument][IDEA_IDS[k]] ?? 0) * view.shares[k]) / 100;
+      sum += ((INSTRUMENT_AFFINITY[instrument][IDEA_IDS[k]] ?? 0) * shares[k]) / 100;
     }
     bias[instrument] = round6(clamp(1 + sum, 1, IDEA_BIAS_CAP));
   }
   let abolition = 1;
   if (contradictionIntensity(nation, 'coercion-freedom') >= ABOLITION_BIAS.floor) {
     abolition +=
-      (ABOLITION_BIAS.liberalism * view.shares[IDEA_INDEX.liberalism]) / 100 +
-      (ABOLITION_BIAS.labour_organisation * view.shares[IDEA_INDEX.labour_organisation]) / 100;
+      (ABOLITION_BIAS.liberalism * shares[IDEA_INDEX.liberalism]) / 100 +
+      (ABOLITION_BIAS.labour_organisation * shares[IDEA_INDEX.labour_organisation]) / 100;
   }
   bias.abolition_act = round6(clamp(abolition, 1, IDEA_BIAS_CAP));
   return bias;
@@ -760,6 +774,7 @@ export function runIdeas(world, events = []) {
     }
 
     const view = viewFrom(nation, ids, POST_MATRIX, ctx, POST_VIEW);
+    SHARE_CACHE.set(nation, Float64Array.from(view.shares));
     nation.nationalQuestionInput = nationalQuestionInputOf(
       nation,
       exportShare[ni],
