@@ -60,3 +60,9 @@ Initial values are **rough estimates** from the 2026-11-26 session (session logs
 - Free endpoint `opencode/deepseek-v4.1-flash-free` was listed active at session start and passed the spec-attack dispatches, but failed the first worker dispatch with "Free usage limit reached" (third session in a row).
 - Spec 016 worker A re-dispatched on paid `opencode-go/deepseek-v4.1-flash` (documented fallback per constitution 2b). No escalation.
 - Spec attacks (rounds 1–2) ran on the paid endpoint for the same reason; both completed with full evidence.
+
+## Routing log — 2026-12-05 (spec 017)
+
+- Spec attacks and workers A/B ran on the paid `opencode-go/deepseek-v4.1-flash`; worker C hit "Free usage limit reached" and was continued on the paid endpoint (documented fallback, no escalation).
+- The repeated session restarts were kernel OOM kills, not model failures: LibreWolf (~1.5 GB) plus a save test that deep-compared two 333-nation worlds drove one Node process to 4.1 GB RSS.
+- New operational baseline: one heavy process at a time, `NODE_OPTIONS=--max-old-space-size=768`, save tests compare encoded bytes, and the engine suite is **240 tests / ≈22 min**. Full suite ran green once under these controls.
