@@ -16,7 +16,7 @@ The pinned gate (decision 3D) cannot do the job it was written for.
 
 **Cause:** the gate selects the **dominant idea** as the challenger and the doctrine's preferred idea as the incumbent. When reaction is dominant everywhere, the only possible challenger is reaction, and the doctrine self-weight prevents any second overtaking. A state is captured by a **coalition**, not by an opinion poll; 017's state share measures ideological hegemony, not the organised force that takes the state.
 
-**Correction chosen (2026-12-05, user decision):** the state changes when a challenger **doctrine out-scores the incumbent doctrine inside the ruling coalition** by a margin for a hold period, with an absolute floor. Each ruling group's voting power is multiplied by its conviction in a doctrine (stored per-interest idea presence, or a base affinity for mercantile/theocratic/customary), summed and normalised. Capture is the score lead; concession adds the crisis/legitimacy condition; rupture uses the incumbent's score collapse. This is not a country-wide idea poll, a 50 % idea gate, or a binary carrier set; it is the balance of forces inside the state.
+**Correction chosen (2026-12-05, user decision):** the state changes when a challenger **doctrine out-scores the incumbent doctrine inside the ruling coalition** by a margin for a hold period, with an absolute floor. Each ruling group's voting power is multiplied by a **material-project affinity** — a blend of a base affinity (capital/officials lean liberal, labour/artisans lean labour, landed/clergy/military lean reaction) and its current presence in the doctrine — summed and normalised. Capture is the score lead; concession adds the crisis/legitimacy condition; rupture uses the incumbent's score collapse. A conviction-only version was spiked first and failed (reaction median 0.774 vs liberal 0.111 at 2004); the material base is what lets a rising coalition impose its project before the population is convinced.
 
 ## 2. Defect classes and resolutions
 
@@ -57,7 +57,7 @@ The pinned gate (decision 3D) cannot do the job it was written for.
 
 ## 3. Resolved decisions
 
-1. **Capture gate (resolved 2026-12-05).** The user chose the **doctrine-score** mechanism: power-weighted per-interest conviction, a score floor, a margin and a hold period. The 50 % idea gate and the binary coalition-share variant are rejected; the amended spec records the score model.
+1. **Capture gate (resolved 2026-12-05).** The user chose the **material-project score**: power-weighted per-interest affinity = base material affinity + presence weight, with a score floor, a margin and a hold period. The conviction-only score was spiked and failed (reaction 0.774 vs liberal 0.111 at 2004); the base affinity is the correction. The 50 % idea gate and the binary coalition-share variant remain rejected.
 2. **Performance envelope (resolved 2026-12-05).** Keep **9 s** and prove margin by caching and skipping ineligible nations; an overshoot is STOP-and-REPORT for user approval, not a silent weakening.
 
 ## 4. Evidence pointers

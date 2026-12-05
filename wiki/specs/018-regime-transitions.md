@@ -1,6 +1,6 @@
 # Spec 018 — Regime transitions (stage 3.5: the state becomes an outcome)
 
-Status: **attacked → amended (doctrine-score gate)** · Author: orchestration session 2026-12-05 · Baseline: git tag `spec-017-clean` · Evidence: `wiki/evidence/018-spec-attack-REPORT.md`; spike pending `wiki/evidence/018-spike-REPORT.md`
+Status: **attacked → amended (material-project score)** · Author: orchestration session 2026-12-05 · Baseline: git tag `spec-017-clean` · Evidence: `wiki/evidence/018-spec-attack-REPORT.md`; spike pending `wiki/evidence/018-spike-REPORT.md`
 Related: ADR-005 (framework), ADR-006 §1–§4/§8 (state, tick, cabinet, observability), spec 013 (engine core), spec 014 (interests/cabinets), spec 015 (relations/war), spec 016 (trade), spec 017 (ideas/technology, save v7).
 Scope: ADR-006 stage 3.5, **regime transitions**. Decouple regime (institutions) from ideology (doctrine); nine regimes and seven doctrines; emergent capture, concession and rupture; live ruling bloc; access/legal convergence; thin counterrevolution; gated autonomy; defeat as an accelerant; player capture stance; save v8. Headless `src/engine/` only. Git baseline and commit protocol.
 **Out of scope:** the player layer and UI (019); the full 8C side-switch (019); sovereignty, independence, `kind` change, territory, ownership, secession (019+); foreign-imposed regimes and foreign patrons (019+); international recognition changes (019); any trade mechanic change (016 owns it); any new war mechanic (015 owns it); date scripting. **019 flags carried forward:** player layer, 8C-full restoration side-switch, independence and recognition, imposed regimes, dynamic ownership. No terminal loss: capture transforms the situation; the session continues.
@@ -26,7 +26,7 @@ All values marked `candidate` are pinned by the §10 spike before dispatch. The 
 
 **Numbering correction:** specs 015–017 reserved "018" for player actions/UI. This spec takes 018 for regime transitions; the player layer becomes **019**, and the correction is recorded in `wiki/specs/INDEX.md` and the handoff at dispatch.
 
-**Attack finding that changed decision 3.** The first attack measured 77 doctrine captures at tick 1 and 0 ruptures over 2400 ticks: the seed itself satisfied the 50 % _idea_ gate, and after capture the doctrine self-weight prevented any second overtaking. The gate now measures the **convictions of the ruling coalition**, not the country-wide idea share and not a binary coalition share: each group's voting power is multiplied by its presence in a doctrine, summed and normalised. A capitalist/official coalition can therefore capture a reactionary state even while most of the country remains reactionary, because that coalition controls the treasury, the offices and the army. This is the "balance of forces" reading of ADR-005, not an opinion poll.
+**Attack finding that changed decision 3.** The first attack measured 77 doctrine captures at tick 1 and 0 ruptures over 2400 ticks: the seed itself satisfied the 50 % _idea_ gate, and after capture the doctrine self-weight prevented any second overtaking. A second spike showed that a conviction-only score also inherits 017's reactionary equilibrium (reaction median score 0.774 vs liberal 0.111 at 2004). The gate now measures the **material project of the ruling coalition**: each group's voting power is multiplied by a blend of its material base affinity and its current presence in the doctrine, summed and normalised. A capitalist/official coalition can therefore capture a reactionary state even while most of the country remains reactionary, because that coalition controls the treasury, the offices and the army; the new doctrine then grows the idea through its weights and access. This is the "balance of forces" reading of ADR-005, not an opinion poll.
 
 ## 1. Architecture and integration contract
 
@@ -74,10 +74,29 @@ All values marked `candidate` are pinned by the §10 spike before dispatch. The 
 
 Idea→doctrine: `liberalism → liberal`, `nationalism → nationalist`, `labour_organisation → labour`, `reaction → reactionary`.
 
-`DOCTRINE_AFFINITY(interest, doctrine)` is 0–1:
+`DOCTRINE_AFFINITY(interest, doctrine)` is 0–1. For the four idea-doctrines it is a **blend of material base and current conviction**:
 
-- **Idea-doctrines** (`reactionary`, `liberal`, `nationalist`, `labour`): the stored per-interest presence in the corresponding idea, divided by 100. No presence means 0.
-- **Non-idea doctrines** (`mercantile`, `theocratic`, `customary`): the base tables below (candidate).
+`affinity(i,d) = (1 − PRESENCE_WEIGHT) × BASE_AFFINITY(i,d) + PRESENCE_WEIGHT × presence(i, idea(d))/100`
+
+with `PRESENCE_WEIGHT` candidate 0.4. The base is the coalition's **material project**: a rising capitalist coalition can carry liberalism before the population is liberal; the capture then grows the idea through the new doctrine's weights and access. Non-idea doctrines use the base only.
+
+Base affinities, idea-doctrines (candidate):
+
+| interest     | reactionary | liberal | nationalist | labour |
+| ------------ | ----------- | ------- | ----------- | ------ |
+| landed       | 0.8         | 0.2     | 0.4         | 0.05   |
+| planters     | 0.7         | 0.2     | 0.3         | 0.05   |
+| peasantry    | 0.3         | 0.2     | 0.4         | 0.3    |
+| artisans     | 0.2         | 0.5     | 0.4         | 0.6    |
+| labour       | 0.05        | 0.3     | 0.3         | 0.9    |
+| capital      | 0.3         | 0.8     | 0.4         | 0.1    |
+| officials    | 0.4         | 0.6     | 0.6         | 0.3    |
+| clergy       | 0.8         | 0.1     | 0.4         | 0.1    |
+| military     | 0.7         | 0.2     | 0.7         | 0.1    |
+| pastoralists | 0.4         | 0.2     | 0.4         | 0.2    |
+| coerced      | 0.3         | 0.1     | 0.2         | 0.4    |
+
+Base affinities, non-idea doctrines (candidate):
 
 | interest     | mercantile | theocratic | customary |
 | ------------ | ---------- | ---------- | --------- |
@@ -93,7 +112,7 @@ Idea→doctrine: `liberalism → liberal`, `nationalism → nationalist`, `labou
 | pastoralists | 0.1        | 0.2        | 0.6       |
 | coerced      | 0.2        | 0.1        | 0.2       |
 
-`doctrineScore(nation, doctrine) = Σ_{i ∈ rulingBloc} voteFor(i) × affinity(i, doctrine) / Σ_{i ∈ rulingBloc} voteFor(i)`, clamped 0–1; 0 if the bloc is empty. The bloc is the live top-3. This is an **absolute, power-weighted conviction** — distinct from 017's relative, regime-weighted `ideaShare`, which remains for the idea model and legitimacy. The gate uses the doctrine score; the idea share is a diagnostic.
+`doctrineScore(nation, doctrine) = Σ_{i ∈ rulingBloc} voteFor(i) × affinity(i, doctrine) / Σ_{i ∈ rulingBloc} voteFor(i)`, clamped 0–1; 0 if the bloc is empty. The bloc is the live top-3. This is an **absolute, power-weighted project** — distinct from 017's relative, regime-weighted `ideaShare`, which remains for the idea model and legitimacy. The gate uses the doctrine score; the idea share is a diagnostic.
 
 ### 2.3 1804 seed mapping
 
@@ -448,10 +467,11 @@ All rows are **candidate** until the §10 spike report replaces them with measur
 | 40  | `CAPTURE_CHOICE_DEADLINE`              | 12                                | months                             |
 | 41  | `TRANSITION_RING`                      | 240                               | records                            |
 | 42  | `SUPPRESSION_BONUS` military/one_party | 0.30 / 0.25                       | candidate                          |
-| 43  | `DOCTRINE_AFFINITY`                    | §2.2                              | idea presence + base tables        |
-| 44  | save                                   | v8/engine 6, < 2 MB               |                                    |
-| 45  | performance                            | 9 s / 100 ms / 250 ms; ≤2 ms/tick | keep 017 envelope                  |
-| 46  | calibration                            | logged bands, non-vacuity         | no hard 2004 target                |
+| 43  | `DOCTRINE_AFFINITY`                    | §2.2                              | material base + presence           |
+| 44  | `PRESENCE_WEIGHT`                      | 0.4                               | base/presence blend                |
+| 45  | save                                   | v8/engine 6, < 2 MB               |                                    |
+| 46  | performance                            | 9 s / 100 ms / 250 ms; ≤2 ms/tick | keep 017 envelope                  |
+| 47  | calibration                            | logged bands, non-vacuity         | no hard 2004 target                |
 
 ## 10. Spike plan and acceptance bands
 
@@ -460,7 +480,7 @@ The spike runs a scratch copy of the v8 model (or a worker-owned `src/engine/` b
 **Measure:**
 
 1. 1804 seed: exact histogram from §2.3; zero transitions before tick 12; idea anchors exact.
-2. 2400-tick transitions: counts by cause and decade; doctrine-score distributions at capture and rupture; the hold period actually achieved; incumbent collapse at rupture; max per nation; reversals within 60 months.
+2. 2400-tick transitions: counts by cause and decade; doctrine-score distributions at capture and rupture; the base-versus-presence contribution to each score; the hold period actually achieved; incumbent collapse at rupture; max per nation; reversals within 60 months.
 3. 2004 mix: regime counts, doctrine counts, reaction mean share and adoption count; non-reaction by idea (`ideaDominant !== 'reaction'`) and by doctrine; compare with the measured v7 baseline (315 adopted / 83.58 mean on the shipped engine; the 017 spike model's 323 / 86.8 is cited separately).
 4. Counterrevolution: attempts and successes, contest strengths, player-stance sensitivity in a fixture.
 5. Autonomy: grants and revocations; dependent nations only.
@@ -483,7 +503,7 @@ The spike runs a scratch copy of the v8 model (or a worker-owned `src/engine/` b
 
 **Risks:**
 
-1. **Doctrine-score gate.** If the score gate still cannot move the equilibrium, the spike returns the spec to attack; the fallback is the measured 50 % idea gate and an explicitly reactionary outcome.
+1. **Material-project score.** The base affinities may over-empower a coalition (too many captures) or remain too weak (still frozen); the spike measures both. If the base model still cannot move the world, the root cause is 017's idea model and the spec returns to attack with a calibration option.
 2. **Ideology rename blast radius.** `ideologyFor(regime)` is called in diplomacy, relations, instruments and ideas; every call site must read stored `nation.ideology`; `IDEOLOGY_INDEX` and the relations `partsCache` must be updated and invalidated.
 3. **Save v8 migration.** `assertV7Invariants`, widened codec guards, the exhaustive reverse map, `migrateV7` totality, `migrateV6` alias seeding; compare bytes, not whole worlds.
 4. **Feedback oscillation.** Live bloc + doctrine weights + access drift can overshoot; the doctrine margin, hold period and cooldowns are the brakes; the spike measures reversals.
