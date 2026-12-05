@@ -19,6 +19,8 @@ export const BULLETIN_KINDS = [
   'alliance',
   'trade_shock',
   'blockade',
+  'idea_shift',
+  'tech_adopted',
 ];
 
 // §6 per-kind deadlines in months; deadline_lapsed is terminal (no deadline).
@@ -38,6 +40,8 @@ export const BULLETIN_DEADLINES = {
   alliance: 3,
   trade_shock: 1,
   blockade: 2,
+  idea_shift: 1,
+  tech_adopted: 2,
 };
 
 // §11 severities; `battle` is 2 + |controlChange|/100 (supplied per event).
@@ -50,6 +54,8 @@ export const WORLD_SEVERITY = {
   alliance: 2,
   trade_shock: 1,
   blockade: 2,
+  idea_shift: 1,
+  tech_adopted: 1,
 };
 
 export const PENDING_CAP = 12;
@@ -279,6 +285,29 @@ export function generateCandidates(world, nation, ctx, nextSeq) {
       if (nation.id !== world.player) continue;
       const targeted = event.target === nation.id || (event.targets ?? []).includes(nation.id);
       if (targeted) candidates.push(createBlockadeBulletin(world, nation, event, nextSeq));
+      continue;
+    }
+    if (event.kind === 'idea_shift' || event.kind === 'tech_adopted') {
+      if (nation.id !== world.player || event.nation !== nation.id) continue;
+      candidates.push(
+        createDedicatedWorldBulletin(world, nation, event.kind, 1, nextSeq, {
+          stakes:
+            event.kind === 'idea_shift'
+              ? `idea_shift: ${event.idea} ${event.from}→${event.to}`
+              : `tech_adopted: ${event.tech} ${event.level}`,
+          refs: [nation.id],
+        }),
+      );
+      continue;
+    }
+    if (event.kind === 'national_question') {
+      if (nation.id !== world.player || event.nation !== nation.id) continue;
+      candidates.push(
+        createDedicatedWorldBulletin(world, nation, 'contradiction_tier', 2, nextSeq, {
+          stakes: `national_question: ${event.label}`,
+          refs: [nation.id],
+        }),
+      );
       continue;
     }
     if (event.actor !== nation.id && event.target !== nation.id) continue;

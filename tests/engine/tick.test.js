@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorld, cloneWorld, worldHash } from '../../src/engine/state.js';
 import { tickMaterial, tickMonth } from '../../src/engine/tick.js';
-import { encodeV6, decodeV6 } from '../../src/engine/save.js';
+import { encodeV7, decodeV7 } from '../../src/engine/save.js';
 import { fiscalIds } from './helpers.js';
 
 function fresh() {
@@ -92,7 +92,7 @@ test('G2: identical hashes at 1/12/120 ticks and identical save/load replay', ()
     assert.equal(worldHash(a), worldHash(b), `hash diverged at ${ticks} ticks`);
   }
   const direct = run(fresh(), 13);
-  const loaded = decodeV6(encodeV6(run(fresh(), 12)));
+  const loaded = decodeV7(encodeV7(run(fresh(), 12)));
   tickMonth(loaded);
   assert.equal(worldHash(loaded), worldHash(direct));
 });

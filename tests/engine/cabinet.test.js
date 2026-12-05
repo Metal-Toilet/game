@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorld, cloneWorld, worldHash, assertInvariants } from '../../src/engine/state.js';
-import { decodeV6, encodeV6 } from '../../src/engine/save.js';
+import { decodeV7, encodeV7 } from '../../src/engine/save.js';
 import { tickMonth } from '../../src/engine/tick.js';
 import {
   cabinetBudget,
@@ -80,7 +80,7 @@ test('G2/G10: cabinet near-tie draws are reproducible, one draw per tie, and adv
   const world = createWorld({ seed: 1804, year: 1804, month: 2 });
   tickMonth(world);
   assert.notEqual(world.clock.rngState, world.clock.seed);
-  const replay = decodeV6(encodeV6(cloneWorld(world)));
+  const replay = decodeV7(encodeV7(cloneWorld(world)));
   assert.equal(replay.clock.rngState, world.clock.rngState);
   tickMonth(world);
   tickMonth(replay);
@@ -297,14 +297,14 @@ test('§4 outcome: a non-antagonistic reduction records nothing', () => {
 test('G2: save → load → tick reproduces the direct tick including cabinet state', () => {
   const direct = createWorld({ seed: 1804, year: 1804, month: 2 });
   for (let i = 0; i < 24; i++) tickMonth(direct);
-  const loaded = decodeV6(encodeV6(cloneWorld(direct)));
+  const loaded = decodeV7(encodeV7(cloneWorld(direct)));
   tickMonth(direct);
   tickMonth(loaded);
   assert.equal(worldHash(loaded), worldHash(direct));
 
   const fresh = createWorld({ seed: 1804, year: 1804, month: 2 });
   for (let i = 0; i < 24; i++) tickMonth(fresh);
-  const restored = decodeV6(encodeV6(cloneWorld(fresh)));
+  const restored = decodeV7(encodeV7(cloneWorld(fresh)));
   for (let i = 0; i < 6; i++) {
     tickMonth(fresh);
     tickMonth(restored);

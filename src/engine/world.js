@@ -4,6 +4,8 @@ import { advanceWar } from './war.js';
 import { computeBlockadeStrengths, recordBlockadeStarts } from './blockade.js';
 import { refreshPrices } from './prices.js';
 import { computeFlows } from './trade.js';
+import { runIdeas } from './ideas.js';
+import { runTechnology } from './technology.js';
 import { round6 } from './util.js';
 
 // Spec 015 §1 / 016 §1: world step order — relation drift → diplomacy (call-up inside
@@ -20,6 +22,11 @@ export function worldStep(world, rng, events = [], ctx = {}) {
   // basis, so activity is exactly 1 at t=0 and reacts within the year.
   refreshPrices(world, flows);
   events.push(...recordBlockadeStarts(world, blockades));
+
+  // §2.4/§2.6 (017): idea spread and national-question creation, after trade and before war.
+  const ideaEvents = [];
+  runIdeas(world, ideaEvents);
+  events.push(...ideaEvents);
 
   for (const war of [...world.wars]) {
     if (!world.wars.includes(war)) continue;
@@ -43,5 +50,11 @@ export function worldStep(world, rng, events = [], ctx = {}) {
       });
     }
   }
+
+  // §3.2 (017): technology diffuses after war; material/trade/war read the previous tick.
+  const techEvents = [];
+  runTechnology(world, techEvents);
+  events.push(...techEvents);
+
   return events;
 }

@@ -73,6 +73,8 @@ test('§6 kinds and deadlines are pinned; deadline_lapsed is terminal', () => {
     'alliance',
     'trade_shock',
     'blockade',
+    'idea_shift',
+    'tech_adopted',
   ]);
   assert.deepEqual(BULLETIN_DEADLINES, {
     contradiction_tier: 2,
@@ -90,6 +92,8 @@ test('§6 kinds and deadlines are pinned; deadline_lapsed is terminal', () => {
     alliance: 3,
     trade_shock: 1,
     blockade: 2,
+    idea_shift: 1,
+    tech_adopted: 2,
   });
   assert.equal(PENDING_CAP, 12);
   assert.equal(HISTORY_CAP, 120);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { assertInvariants, createWorld, worldHash } from '../../src/engine/state.js';
-import { decodeV6, encodeV6 } from '../../src/engine/save.js';
+import { decodeV6, decodeV7, encodeV6, encodeV7 } from '../../src/engine/save.js';
 import { tickMonth } from '../../src/engine/tick.js';
 import { stanceOf } from '../../src/engine/relations.js';
 import { navySide } from '../../src/engine/war.js';
@@ -34,7 +34,7 @@ test('G2: 12 ticks are deterministic and include the world step', () => {
 test('G2: save → load → tick reproduces the direct tick', () => {
   const direct = fresh();
   for (let i = 0; i < 12; i++) tickMonth(direct);
-  const loaded = decodeV6(encodeV6(direct));
+  const loaded = decodeV7(encodeV7(direct));
   tickMonth(direct);
   tickMonth(loaded);
   assert.equal(worldHash(loaded), worldHash(direct));

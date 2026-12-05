@@ -128,6 +128,7 @@ export function derivePoliticalState(nation) {
   nation.contradictions = initialContradictions(nation);
   nation.rulingBloc = rulingBlocFor(nation.interests, nation.regime);
   nation.nationalQuestion = false;
+  nation.nationalQuestionInput = 0;
   return nation;
 }
 
@@ -461,6 +462,14 @@ export function assertInvariants(world, legacy = false) {
       }
       if (n.nationalQuestion && !Object.hasOwn(n.contradictions || {}, 'national-question')) {
         throw new Error(`${id}: nationalQuestion is true without a national-question entry`);
+      }
+      if (
+        !Number.isFinite(n.nationalQuestionInput) ||
+        n.nationalQuestionInput < 0 ||
+        n.nationalQuestionInput > 100 ||
+        !isSixDp(n.nationalQuestionInput)
+      ) {
+        throw new Error(`${id}: nationalQuestionInput is invalid`);
       }
       if (!Array.isArray(n.tech) || n.tech.length !== TECH_IDS.length) {
         throw new Error(`${id}: tech must have ${TECH_IDS.length} entries`);

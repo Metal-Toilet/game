@@ -3,6 +3,7 @@ import { CONTRADICTION_EFFECTS, CONTRADICTION_IDS, applyAbolition, deriveTier } 
 import { DEMAND_PRIMARY, DEMAND_SECONDARY, annualRevenueOf, debtRatioOf, voteFor } from './interests.js';
 import { ideologyBiasFor } from './politics.js';
 import { COMMODITY_IDS } from './trade.js';
+import { ideaBiasFor } from './ideas.js';
 
 // §5.3 (016): 20 tariff instruments appended after build_canals, COMMODITY_IDS order,
 // raise before cut. `tariff` is the one data field executeInstrument applies to
@@ -454,7 +455,13 @@ export function contextInto(nation, target) {
   ctx.principal = principal;
   ctx.principalIntensity = principalIntensity;
   ctx.bias = BIAS_OBJECTS[nation.regime] ?? BIAS_OBJECTS.none;
-  ctx.biasVector = BIAS_VECTORS[nation.regime] ?? BIAS_VECTORS.none;
+  // §2.5 (017): per-context idea bias; never mutate the shared regime table.
+  const baseBias = BIAS_VECTORS[nation.regime] ?? BIAS_VECTORS.none;
+  const ideaBias = ideaBiasFor(null, nation);
+  const biasVector = (ctx.biasVector ??= new Float64Array(INSTRUMENTS.length));
+  for (let i = 0; i < INSTRUMENTS.length; i++) {
+    biasVector[i] = baseBias[i] * (ideaBias[INSTRUMENTS[i].id] ?? 1);
+  }
   ctx.base = (0.02 * nation.capacity) / 100;
   return ctx;
 }

@@ -466,6 +466,7 @@ function encodeNationV7(nation) {
   const out = encodeNationV6(nation);
   out.tech = nation.tech.map((level) => round6(level));
   out.nationalQuestion = Boolean(nation.nationalQuestion);
+  out.nationalQuestionInput = round6(nation.nationalQuestionInput ?? 0);
   for (const id of Object.keys(nation.interests).sort()) {
     const encoded = {};
     for (const idea of Object.keys(nation.interests[id].ideas ?? {}).sort()) {
@@ -600,10 +601,16 @@ export function migrateV6(v6) {
     const nation = world.nations[id];
     nation.tech = new Array(8).fill(0);
     nation.nationalQuestion = false;
+    nation.nationalQuestionInput = 0;
   }
   seedTech(world);
   seedTrade(world);
   seedIdeas(world);
+  for (const id of Object.keys(world.nations).sort()) {
+    const nation = world.nations[id];
+    if (nation.kind === 'unexplored' || !(nation.pop > 0)) continue;
+    nation.nationalQuestionInput = nationalQuestionTarget(world, nation);
+  }
   addMigratedNationalQuestion(world);
   return world;
 }
