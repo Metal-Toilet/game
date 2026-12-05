@@ -13,7 +13,7 @@ function percentile(values, q) {
   return sorted[Math.floor(q * (sorted.length - 1))];
 }
 
-test('G10: 100 ticks complete in under 8 seconds', () => {
+test('G10: 100 ticks complete in under 9 seconds', () => {
   const world = createWorld({ seed: 1804, year: 1804, month: 2 });
   const started = performance.now();
   for (let i = 0; i < 100; i++) tickMonth(world);
@@ -21,7 +21,7 @@ test('G10: 100 ticks complete in under 8 seconds', () => {
   assert.ok(elapsed < 9000, `100 ticks took ${elapsed.toFixed(1)} ms`);
 });
 
-test('G10: warm p95 stays under 70 ms and each refresh month under 250 ms', () => {
+test('G10: warm p95 stays under 80 ms and each refresh month under 250 ms', () => {
   const world = createWorld({ seed: 1804, year: 1804, month: 2 });
   for (let i = 0; i < 15; i++) tickMonth(world);
   const samples = [];
