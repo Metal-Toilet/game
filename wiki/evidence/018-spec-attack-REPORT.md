@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-05 · **Spec:** `wiki/specs/018-regime-transitions.md` (draft) · **Baseline:** `spec-017-clean`
 **Attackers:** two independent passes (theory/mechanism; implementation/regression). Both read-only; scratch evidence under `/tmp/opencode/018-attack-theory/` and `/tmp/opencode/018-attack-impl/`.
-**Verdict:** **BLOCKED — 2 open decisions.** The rest of the defects are resolved in the amended spec.
+**Verdict:** **RESOLVED — doctrine-score gate chosen; spike pending.** The rest of the defects are resolved in the amended spec.
 
 ## 1. The central finding
 
@@ -16,7 +16,7 @@ The pinned gate (decision 3D) cannot do the job it was written for.
 
 **Cause:** the gate selects the **dominant idea** as the challenger and the doctrine's preferred idea as the incumbent. When reaction is dominant everywhere, the only possible challenger is reaction, and the doctrine self-weight prevents any second overtaking. A state is captured by a **coalition**, not by an opinion poll; 017's state share measures ideological hegemony, not the organised force that takes the state.
 
-**Recommended correction (provisional; needs user approval):** apply the 50 % gate to the **coalition share** of the ruling bloc, not the idea share. Each idea has a carrier coalition; the challenger is the coalition with the largest share; capture requires 50 % coalition share, a 10-point lead over the incumbent coalition, and a 25 % idea floor. Keep the 3D crisis path. This is still "50 % + carrier bloc control"; it changes what the 50 % measures. It also gives the concession path a real opposition coalition instead of the largest non-incumbent idea.
+**Correction chosen (2026-12-05, user decision):** the state changes when a challenger **doctrine out-scores the incumbent doctrine inside the ruling coalition** by a margin for a hold period, with an absolute floor. Each ruling group's voting power is multiplied by its conviction in a doctrine (stored per-interest idea presence, or a base affinity for mercantile/theocratic/customary), summed and normalised. Capture is the score lead; concession adds the crisis/legitimacy condition; rupture uses the incumbent's score collapse. This is not a country-wide idea poll, a 50 % idea gate, or a binary carrier set; it is the balance of forces inside the state.
 
 ## 2. Defect classes and resolutions
 
@@ -55,10 +55,10 @@ The pinned gate (decision 3D) cannot do the job it was written for.
 - **B19. A/B ownership and test lists were incomplete.** **Resolved:** A lands before B, never parallel; `cabinet.js`, `ideas.js` tables, `index.js`, `relations.js` cache assigned explicitly; tests enumerated (including `trade`, `cabinet`, `tick`, `world`, `save-v4`).
 - **B20. Gates could pass with the system inert.** **Resolved:** non-vacuity bands (≥1 non-reaction capture, ≥1 rupture, ≥1 restoration attempt, ≥1 autonomy grant, or a written justification); “non-reaction” defined as `ideaDominant !== 'reaction'`; attempts logged.
 
-## 3. Open decisions
+## 3. Resolved decisions
 
-1. **Capture gate.** Coalition gate (recommended) vs keep the 50 % idea gate and accept the reactionary equilibrium. The amended spec is marked `PROVISIONAL` on this point.
-2. **Performance envelope.** Keep 9 s and prove margin by caching, or pre-approve 9.5 s. The spec keeps 9 s and treats an overshoot as STOP-and-REPORT.
+1. **Capture gate (resolved 2026-12-05).** The user chose the **doctrine-score** mechanism: power-weighted per-interest conviction, a score floor, a margin and a hold period. The 50 % idea gate and the binary coalition-share variant are rejected; the amended spec records the score model.
+2. **Performance envelope (resolved 2026-12-05).** Keep **9 s** and prove margin by caching and skipping ineligible nations; an overshoot is STOP-and-REPORT for user approval, not a silent weakening.
 
 ## 4. Evidence pointers
 
