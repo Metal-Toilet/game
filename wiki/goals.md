@@ -4,7 +4,7 @@
 
 Self-contained March 1804 historical world simulation, intended to run through **2004** (endpoint discussion deferred). The shipped root `index.html` runs fully offline (0 external requests).
 
-## Current state (2026-11-28)
+## Current state (2026-12-05)
 
 - Two map/UI redesign rounds plus the border campaign (007–010), workflow speedups (012), grid ownership layer (011) and engine core (013) COMPLETE; tester verdict **CLEAN** throughout.
 - Data: 204 verified March-1804 polities + 129 de facto nations; Antarctica present as unexplored; 147-feature shaded relief (1.25° grid); all entities carry `region`.
@@ -12,7 +12,7 @@ Self-contained March 1804 historical world simulation, intended to run through *
 - Grid ownership (spec 011 CLEAN): build-baked 1500×760 owner-id + political palette PNGs; per-pixel ownership for the 204 polities (nations remain SVG overlays); sea vs unowned land distinct; `ownerAt`-backed hover/click and unowned tooltip.
 - Engine core (spec 013 CLEAN): deterministic monthly material tick for all 333 entities; persistent v3 state; interest/cabinet layers still pending; 34 node tests; save 143 KiB @1804; 100 ticks ~14 ms. UI still uses the legacy extrapolation until 014.
 - UI shell (2026-11-27): Atlas is the base layer (not a tab); menu tabs open **workbench | atlas | dossier** split by default, collapsible to focus; dossier is reference-only (Orders removed, 5 tabs); per-screen decision queue + chronicle `Open desk`; chronicle spans the workspace. Spec 003/004 verified CLEAN. Map key is collapsible (spec 005 CLEAN, persists).
-- Pipeline green: `npm run check` / `format:check` / 17 Playwright tests (4 map / 8 shell / 3 state / 2 grid) / **200 engine tests** / `npm run qa` + `npm run qa:grid` built-artifact harness / offline smoke.
+- Pipeline green: `npm run check` / `format:check` / 17 Playwright tests (4 map / 8 shell / 3 state / 2 grid) / **240 engine tests** / `npm run qa` + `npm run qa:grid` built-artifact harness / offline smoke.
 
 ## Open / optional
 
@@ -21,8 +21,8 @@ Self-contained March 1804 historical world simulation, intended to run through *
 
 ## Next work
 
-1. **Ideas & technology (spec 017):** ADR-006 stage 3 remainder. Write the draft from the pinned decisions in `wiki/specs/017-ideas-technology.md` §0 (4 ideas × 4 routes, adoption effects, suppression floor 10, 8 technologies, save v7), then spec-attack. 016 is CLEAN and pre-pins the interfaces 017 consumes.
-2. **Stage 4 player layer:** wire the engine into the UI (save/advance, orders, save/load); the barrel exports `encodeV6`/`decodeV6`/`migrateV5`.
+1. **Stage 4 player layer:** wire the engine into the UI (save/advance, orders, save/load); the barrel exports `encodeV7`/`decodeV7`/`migrateV6`.
+2. **018 regime transitions:** the 017 calibration shows a reactionary equilibrium because regimes never change; liberal/nationalist/labour state capture needs 018.
 3. **Grid residuals (non-blocking):** nine zero-owned-land polities; Pitcairn raw-coverage exception; high-zoom pixelation; six legitimate top-row owner transitions.
 4. Full context and invariants: `wiki/HANDOFF.md`.
 
@@ -60,7 +60,15 @@ Self-contained March 1804 historical world simulation, intended to run through *
 - Global price index per commodity + per-nation import-cover scarcity; blockade deflates global prices and raises local scarcity.
 - 10 per-nation tariffs (35 instruments total, 6-bit `recentActions`); tariff revenue 12.5 % of fiscal revenue.
 - Navy-ratio blockade (France 0.285385 at t=0), `tradeSanction` bit 128, abolition hook, 24-month non-aggression expiry.
-- Save v6 1.34 MB @1804 / 1.41 MB @2004; 40 new engine gates (199 total); G1–G12 CLEAN.
+- Save v6 1.34 MB @1804 / 1.41 MB @2004; 40 new engine gates (200 total); G1–G12 CLEAN.
+
+## Ideas & technology (spec 017)
+
+- 4 ideas (nationalism, liberalism, labour organisation, reaction) × 4 routes (trade, war, print, prestige); per-interest presence, social prevalence and B-prime relative state shares.
+- Regime `IDEOLOGY_WEIGHT` (constitutional/absolutist/mercantile/theocratic/customary); 50 % state adoption; reaction exempt from suppression; condition reproduction.
+- National question contradiction; demand shifts; soft instrument bias; conditional abolition bias.
+- 8 technologies with absolute metals/dev/capacity/literacy gates and capped growth/output/trade/navy/war effects.
+- Save v7 1.61 MB @2004; `migrateV6`; 2400 log shows a reactionary equilibrium (86.8 % mean share) with a liberal minority; 018 owns regime change.
 
 ## Working agreements
 
