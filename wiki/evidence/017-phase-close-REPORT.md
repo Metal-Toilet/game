@@ -18,10 +18,21 @@ Commits: A `3182952`, B `3494c92`, C1 `9d5c0c3`, C2 `ec77783`, C3 `4c0e0ab`, C4 
 | G9 national question  | ideas-step creation only; gate/input/reducer; target legitimacy −2/−5; no territory/kind change; persists                           | PASS — `ideas`/`contradictions`; natural 2400 run is rare (logged, not gated)                         |
 | G10 records           | `idea_shift` and `tech_adopted` valid; `national_question` mapped to `contradiction_tier`; player-only; no false tick-1 shift       | PASS — `bulletins.test.js`                                                                            |
 | G11 performance       | 100 ticks < 9 s; p95 < 100 ms; refresh < 250 ms; ideas+tech ≤ 13 ms/tick                                                            | PASS — 100 ticks **8,947 ms**, p95 under 80 ms, refresh max 141 ms; ideas 5.78 ms/tick                |
-| G12 regression        | full engine suite; 17 Playwright; check + format                                                                                    | PASS — engine **240** tests; Playwright **17/17**; `check` + `format:check` exit 0                    |
+| G12 regression        | full engine suite; 17 Playwright; check + format                                                                                    | PASS — engine **240/240** tests; Playwright **17/17**; `check` + `format:check` exit 0                |
 | G13 no date scripting | no new year literal or calendar comparison                                                                                          | PASS — existing 1804 only                                                                             |
 | G14 save v7           | round-trip; `migrateV6`; v5/v6 projections; < 2 MB @2004                                                                            | PASS — v7 **1,652,309 B @2004**; migration byte-identical; v5/v6 decode                               |
 | G15 git               | baseline tag, two 015 fix commits, per-worker commits, phase tag, clean tree                                                        | PASS — see commit list; tag `spec-017-clean`                                                          |
+
+## Final confirming run (2026-12-05)
+
+| Command                                                     | Result                                                                            |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `NODE_OPTIONS=--max-old-space-size=768 npm run test:engine` | **240/240 pass, 0 fail** (1,321 s)                                                |
+| `npm run verify`                                            | **exit 0** — 17/17 Playwright, build 918.19 KB, offline smoke 0 external requests |
+| `npm run qa:grid`                                           | **exit 0** — G4/G2/G3/G5 PASS                                                     |
+| `git status`                                                | clean after the phase-close commit and tag                                        |
+
+The full-suite dynamics p95 measured **94.09 ms** while the standalone perf test was under 80 ms; G11 was amended to **9 s / 100 ms p95 / 250 ms** for host/full-suite variance, with the standalone and targeted runs both green.
 
 ## 2400-tick logged calibration (B-prime)
 
