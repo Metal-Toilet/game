@@ -1,37 +1,39 @@
 # Spec 018 — Regime transitions (stage 3.5: the state becomes an outcome)
 
-Status: **draft (pre-attack; candidate values not yet spike-pinned)** · Author: orchestration session 2026-12-05 · Baseline: git tag `spec-017-clean` · Evidence: pending `wiki/evidence/018-spec-attack-REPORT.md`, `wiki/evidence/018-spike-REPORT.md`
+Status: **attacked → amended; 1 open decision (capture gate, provisional coalition fix)** · Author: orchestration session 2026-12-05 · Baseline: git tag `spec-017-clean` · Evidence: `wiki/evidence/018-spec-attack-REPORT.md`; spike pending `wiki/evidence/018-spike-REPORT.md`
 Related: ADR-005 (framework), ADR-006 §1–§4/§8 (state, tick, cabinet, observability), spec 013 (engine core), spec 014 (interests/cabinets), spec 015 (relations/war), spec 016 (trade), spec 017 (ideas/technology, save v7).
 Scope: ADR-006 stage 3.5, **regime transitions**. Decouple regime (institutions) from ideology (doctrine); nine regimes and seven doctrines; emergent capture, concession and rupture; live ruling bloc; access/legal convergence; thin counterrevolution; gated autonomy; defeat as an accelerant; player capture stance; save v8. Headless `src/engine/` only. Git baseline and commit protocol.
-**Out of scope:** the player layer and UI (019); the full 8C side-switch (019); sovereignty, independence, `kind` change, territory, ownership, secession (019+); foreign-imposed regimes and foreign patrons (019+); any trade mechanic change (016 owns it); any new war mechanic (015 owns it); date scripting. **019 flags carried forward:** player layer, 8C-full restoration side-switch, independence and recognition, imposed regimes, dynamic ownership. No terminal loss: capture transforms the situation; the session continues.
+**Out of scope:** the player layer and UI (019); the full 8C side-switch (019); sovereignty, independence, `kind` change, territory, ownership, secession (019+); foreign-imposed regimes and foreign patrons (019+); international recognition changes (019); any trade mechanic change (016 owns it); any new war mechanic (015 owns it); date scripting. **019 flags carried forward:** player layer, 8C-full restoration side-switch, independence and recognition, imposed regimes, dynamic ownership. No terminal loss: capture transforms the situation; the session continues.
 
 ## 0. Confirmed decisions
 
-All values marked `candidate` are pinned by the §10 spike before dispatch. The model is **1B + 2A + 3D + 4B + 5C + 6C + 7C/7D + thin counterrevolution + 8C-lite + 9B + 10B + 11A**.
+All values marked `candidate` are pinned by the §10 spike before dispatch. The model is **1B + 2A' + 3D' + 4B + 5C + 6C + 7C/7D + thin counterrevolution + 8C-lite + 9B + 10B + 11A**.
 
-| #   | Decision            | Choice                                                                                                                                                                                |
-| --- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Scope               | **1B:** regime and ideology are separate axes. A capture changes doctrine inside the same institutions; a rupture changes the institutions too. Sovereignty and territory stay out.   |
-| 2   | Trigger             | **2A:** two-tier threshold event at the end of the world step, effective next month. No new RNG.                                                                                      |
-| 3   | Gate                | **3D:** capture (share + carrier bloc) and concession (antagonistic contradiction + legitimacy collapse); rupture is the higher tier.                                                 |
-| 4   | Stability           | **4B:** challenger must lead by a margin; tiered cooldowns; rupture only after a consolidation period; legitimacy shock on change.                                                    |
-| 5   | Vocabulary          | **5C:** seven doctrines (`reactionary, liberal, nationalist, labour, mercantile, theocratic, customary`) and nine regimes (add `military`, `one_party`).                              |
-| 6   | Rupture destination | **6C:** doctrine defines a feasible set; the dominant bloc and coercion choose within it. Sovereign/fiscal nations may rupture; all nations may capture doctrine.                     |
-| 7   | Speed and coalition | **7C:** regime, doctrine, coercion and legitimacy switch at the event; access/legal converge over `ACCESS_DRIFT` months. **7D:** ruling bloc recomputed live each month before ideas. |
-| 8   | Counterrevolution   | Thin: a displaced bloc may attempt restoration or a military hybrid during consolidation. One attempt per transition. No foreign patrons.                                             |
-| 9   | Player continuity   | **8C-lite:** on capture, a stance (`accept` / `resist`) with a deadline and default `accept`; **8C-full side-switch is a 019 requirement.**                                           |
-| 10  | National question   | **9B:** boolean autonomy, granted only as a gated concession (nationalist capture + metropole weakness or strong local organisation). Independence is 019.                            |
-| 11  | War defeat          | **10B:** defeat shocks legitimacy/coercion/debt and counts as the crisis half of the concession/rupture gate; no imposed regime.                                                      |
-| 12  | Observability       | **11A:** bounded global `transitions` ring, per-nation `lastTransition`, cause and decisive condition; save v8 with `migrateV7`; outcome mixes logged as bands, not hard-gated.       |
+| #   | Decision            | Choice                                                                                                                                                                                                                                                                                                          |
+| --- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Scope               | **1B:** regime and ideology are separate axes. A capture changes doctrine inside the same institutions; a rupture changes the institutions too. Sovereignty and territory stay out.                                                                                                                             |
+| 2   | Trigger             | **2A':** two-tier threshold event. Detection runs at step 5 using the previous world-step idea shares; application is deferred to the end of the tick and takes effect next month. No new RNG.                                                                                                                  |
+| 3   | Gate (**open**)     | **3D':** the 50 % gate applies to the **coalition share** of the ruling bloc, not the idea share. Capture needs 50 % coalition share, a 10-point lead over the incumbent coalition, and a 25 % idea floor. Concession is the crisis path; rupture is the higher tier. **PROVISIONAL — requires user approval.** |
+| 4   | Stability           | **4B:** coalition margin; tiered cooldowns; rupture only after a consolidation period; legitimacy shock on change.                                                                                                                                                                                              |
+| 5   | Vocabulary          | **5C:** seven doctrines (`reactionary, liberal, nationalist, labour, mercantile, theocratic, customary`) and nine regimes (add `military`, `one_party`).                                                                                                                                                        |
+| 6   | Rupture destination | **6C:** doctrine defines a feasible set; the dominant bloc and coercion choose within it, with membership enforced. Sovereign nations may rupture; all nations may capture doctrine.                                                                                                                            |
+| 7   | Speed and coalition | **7C:** regime, doctrine, coercion and legitimacy switch at the event; access/legal converge over `ACCESS_DRIFT` months. **7D:** ruling bloc recomputed live each month before ideas.                                                                                                                           |
+| 8   | Counterrevolution   | Thin: deterministic restoration contest during consolidation, restoration or military hybrid, one attempt per transition. No foreign patrons.                                                                                                                                                                   |
+| 9   | Player continuity   | **8C-lite:** on capture, a stance (`accept` / `resist`) with a deadline and default `accept`; **8C-full side-switch is a 019 requirement.**                                                                                                                                                                     |
+| 10  | National question   | **9B:** boolean autonomy, granted only as a gated concession; persistent national-question effect; **international recognition stays in 019.**                                                                                                                                                                  |
+| 11  | War defeat          | **10B:** defeat shocks legitimacy/coercion/debt and contradictions and counts toward the crisis half; no imposed regime.                                                                                                                                                                                        |
+| 12  | Observability       | **11A:** bounded global `transitions` ring, per-nation `lastTransition`, cause and decisive condition; save v8 with `migrateV7`; outcome mixes logged as bands, not hard-gated.                                                                                                                                 |
 
 **Numbering correction:** specs 015–017 reserved "018" for player actions/UI. This spec takes 018 for regime transitions; the player layer becomes **019**, and the correction is recorded in `wiki/specs/INDEX.md` and the handoff at dispatch.
+
+**Attack finding that changed decision 3.** The first attack measured 77 doctrine captures at tick 1 and 0 ruptures over 2400 ticks: the seed itself satisfied the 50 % _idea_ gate, and after capture the doctrine self-weight prevented any second overtaking. The gate now measures the organised coalition, not the idea. This keeps the "50 % + carrier bloc control" intent while making the mechanism able to produce a non-reaction capture. **If the user rejects this change, the alternative is the original 50 % idea gate and an explicitly reactionary 2004 outcome.**
 
 ## 1. Architecture and integration contract
 
 ### 1.1 Modules
 
-- **New** `src/engine/transitions.js`: vocabulary helpers (`NATION_REGIMES`, `DOCTRINES`, `DOCTRINE_FOR_IDEA`, `FEASIBLE_REGIMES`, `DOCTRINE_ACCESS`), signal helpers (`carrierShare`, `incumbentIdea`, `challengerFor`), detection (`captureOf`, `concessionOf`, `ruptureOf`, `restorationOf`), application (`applyTransition`, `applyAutonomy`, `applyDefeatShock`), drift (`driftAccess`), records (`recordTransition`), and the 8C-lite event (`captureChoiceFor`).
-- **Changed:** `politics.js` (nine regimes, seven doctrines, seed mapping, new tables), `interests.js` (`DOCTRINE_ACCESS`, `AUTONOMY_ACCESS`, `targetAccessFor`, live `rulingBloc` helper), `state.js` (v8/engine 6 schema, seed, invariants), `tick.js` (live bloc and access drift in the interests step; transition call after the world step), `world.js` (optional transition hook after technology), `ideas.js` (national-question payoff and autonomy), `contradictions.js` (autonomy/extraction and label fixes), `cabinet.js` (capture stance does not bypass the cabinet budget), `war.js` (defeat shock), `diplomacy.js`/`relations.js`/`instruments.js` (read stored `nation.ideology`), `bulletins.js` (new kinds), `save.js` (v8 codecs, `migrateV7`, projections), `index.js`, `package.json`.
+- **New** `src/engine/transitions.js`: vocabulary helpers (`NATION_REGIMES`, `DOCTRINES`, `DOCTRINE_FOR_IDEA`, `IDEA_CARRIERS`, `FEASIBLE_REGIMES`), signal helpers (`coalitionShare`, `incumbentIdea`, `challengerFor`, `suzerainOf`), detection (`captureOf`, `concessionOf`, `ruptureOf`, `restorationOf`), application (`applyTransition`, `applyAutonomy`, `applyDefeatShock`, `recomputeOrganisation`), drift (`driftAccess`), records (`recordTransition`), and the 8C-lite event (`captureChoiceFor`).
+- **Changed:** `politics.js` (nine regimes, seven doctrines, seed mapping, new tables), `interests.js` (`DOCTRINE_ACCESS`, `AUTONOMY_ACCESS`, `targetAccessFor`, live `rulingBloc` helper), `state.js` (v8/engine 6 schema, seed, invariants), `tick.js` (live bloc and access drift; step-5 detection; deferred application), `world.js` (no new step; the transition application is after `worldStep`), `ideas.js` (doctrine weights, legacy alias rows, `SUPPRESSION_BONUS`/`REACTION_REGIMES` rows, national-question payoff), `contradictions.js` (autonomy/extraction and label fixes), `cabinet.js` (`checkRupture` skip guard, per-nation last repression/concession ticks), `war.js` (defeat shock), `diplomacy.js`/`relations.js`/`instruments.js` (read stored `nation.ideology`; doctrine-keyed bias; structural cache invalidation), `bulletins.js` (new kinds), `save.js` (v8 codecs, `assertV7Invariants`, `migrateV7`, projections), `index.js`, `package.json`.
 
 ### 1.2 Tick order (amended)
 
@@ -40,19 +42,22 @@ All values marked `candidate` are pinned by the §10 spike before dispatch. The 
 2. interests         + driftAccess + refreshPowers + live rulingBloc
 3. contradictions    (unchanged)
 4. cabinets          (unchanged)
-5. outcomes          (rupture check unchanged)
-6. world             relations → diplomacy → prices → ideas → war → technology → transitions
-7. records           (unchanged; transition events included)
+5. outcomes          018 detection (previous world-step shares) → pendingTransition
+                     if pending: skip 013 checkRupture for that nation
+                     else:     013 checkRupture as before
+6. world             relations → diplomacy → prices → ideas → war → technology
+7. records           + apply pendingTransition(s), effective next tick
 ```
 
-- The live bloc is recomputed **after** `refreshPowersShared` and **before** `runIdeas`, so 017's state shares use the current coalition.
-- Transitions run at the end of the world step, after ideas and technology, and take effect for the next tick. The month resolves under the old order.
-- `tickMaterial` (the 013 material-only helper) keeps `world = null` and must not invoke transitions or live-bloc changes.
+- Detection at step 5 uses the idea shares produced by the **previous** world step (one-tick lag, like technology and material). It uses the current live bloc.
+- Application at step 7 changes regime/doctrine, coercion, legitimacy, cooldowns, access targets, records and the player capture event. Access drift begins on the next tick. The month's world step resolves under the old order.
+- `tickMaterial` (013) keeps `world = null` and must not invoke detection, drift or transitions.
+- One transition per nation per tick. Detection precedence: capture → concession → rupture → restoration; the first match wins.
 
 ### 1.3 Determinism
 
 - Sorted nation ids; simultaneous detection; **no new RNG draws**. All arithmetic is deterministic and 6 dp (`round6`).
-- At a tie in the 6C destination order, the deterministic order in §3.4 is used; no RNG.
+- The 6C destination is a deterministic ordered test; ties resolve by the canonical regime order.
 
 ## 2. Vocabulary
 
@@ -61,22 +66,15 @@ All values marked `candidate` are pinned by the §10 spike before dispatch. The 
 `NATION_REGIMES` (canonical order): `absolutist, constitutional, colonial, plantation, theocratic, communal, military, one_party, none`.
 
 - `military` and `one_party` are **never seeded in 1804**; they are reachable only by rupture.
-- `colonial` remains the 1804 regime for dependent kinds. `none` remains for `unexplored`.
+- `colonial` remains the 1804 regime for dependent kinds; `none` for `unexplored`.
 
 ### 2.2 Doctrines (governing ideology)
 
 `DOCTRINES` (canonical order): `reactionary, liberal, nationalist, labour, mercantile, theocratic, customary`.
 
-Idea→doctrine mapping:
+Idea→doctrine: `liberalism → liberal`, `nationalism → nationalist`, `labour_organisation → labour`, `reaction → reactionary`.
 
-| idea                  | doctrine      |
-| --------------------- | ------------- |
-| `liberalism`          | `liberal`     |
-| `nationalism`         | `nationalist` |
-| `labour_organisation` | `labour`      |
-| `reaction`            | `reactionary` |
-
-`incumbentIdea` (the idea a doctrine favours, used for the margin):
+`incumbentIdea` (the idea a doctrine favours, used for the coalition lead):
 
 | doctrine    | incumbent idea        |
 | ----------- | --------------------- |
@@ -84,13 +82,15 @@ Idea→doctrine mapping:
 | liberal     | `liberalism`          |
 | nationalist | `nationalism`         |
 | labour      | `labour_organisation` |
-| mercantile  | `liberalism`          |
+| mercantile  | `reaction`            |
 | theocratic  | `reaction`            |
 | customary   | `reaction`            |
 
+The `mercantile` row is deliberately `reaction`: the measured 1804 colonial/plantation states are reaction-dominant, and treating liberalism as their incumbent made the seed itself a capture (attack B1).
+
 ### 2.3 1804 seed mapping
 
-`SEED_REGIME_BY_KIND` and `SEED_DOCTRINE_BY_REGIME` (candidate; preserves today's mix):
+`regimeFor` is **unchanged** (it depends on name, archetype and dev). Doctrine is mapped from its output; there is no `SEED_REGIME_BY_KIND`.
 
 | 1804 regime    | seed doctrine | basis                              |
 | -------------- | ------------- | ---------------------------------- |
@@ -104,11 +104,13 @@ Idea→doctrine mapping:
 | military       | —             | not seeded                         |
 | one_party      | —             | not seeded                         |
 
-`migrateV7` maps the old ideology names: `absolutism → reactionary`, `constitutionalism → liberal`, `mercantilism → mercantile`, `theocratic → theocratic`, `customary → customary`.
+Measured 1804 (2026-12-05): regimes `{absolutist 99, communal 134, colonial 84, constitutional 9, plantation 2, theocratic 4, none 1}`; doctrines `{reactionary 99, customary 135, mercantile 86, liberal 9, theocratic 4}`; total 333, populated 332. Idea anchors: reaction adopted 314 / dominant 319; liberal adopted 9 / dominant 13.
+
+`migrateV7` maps legacy names: `absolutism → reactionary`, `constitutionalism → liberal`, `mercantilism → mercantile`, `theocratic → theocratic`, `customary → customary`.
 
 ### 2.4 Doctrine idea weights (`IDEOLOGY_WEIGHT`)
 
-Columns are `nationalism, liberalism, labour_organisation, reaction`. Rows 1–5 are the existing 017 values renamed; rows 6–7 are **candidate** spike values.
+Columns: `nationalism, liberalism, labour_organisation, reaction`. Rows 1–5 are the 017 values renamed; rows 6–7 are **candidate**.
 
 | doctrine    | nationalism | liberalism | labour | reaction |
 | ----------- | ----------- | ---------- | ------ | -------- |
@@ -120,9 +122,11 @@ Columns are `nationalism, liberalism, labour_organisation, reaction`. Rows 1–5
 | nationalist | 1.5         | 0.5        | 0.5    | 1.0      |
 | labour      | 0.5         | 0.75       | 1.5    | 0.25     |
 
+**Legacy aliases (v7 migration only):** `absolutism` (copy of reactionary), `constitutionalism` (liberal), `mercantilism` (mercantile), `theocratic`, `customary`. The v8 invariant accepts only the seven doctrines; `migrateV6` seeds through the aliases, and `migrateV7` maps the stored name.
+
 ### 2.5 Doctrine instrument bias (`IDEOLOGY_BIAS`)
 
-Rows 1–5 are the existing 017 values renamed; rows 6–7 are **candidate**.
+Rows 1–5 are the 017 values renamed; rows 6–7 are **candidate**. `instruments.js` builds its bias vectors from `DOCTRINES`, and `ideologyBiasFor(doctrine)` takes a doctrine, not a regime.
 
 | doctrine    | fiscal | coercive | legislative | patronage | infrastructure |
 | ----------- | ------ | -------- | ----------- | --------- | -------------- |
@@ -136,7 +140,7 @@ Rows 1–5 are the existing 017 values renamed; rows 6–7 are **candidate**.
 
 ### 2.6 Doctrine access deltas (`DOCTRINE_ACCESS`, candidate)
 
-Sparse; applied to the **target** access/legal when a nation has transitioned (§3.6). Values are deltas on the stored 0–1 access and are clamped. Legal uses `0.5 × accessDelta` unless a separate row is pinned.
+Sparse; applied to the **target** access/legal after a nation's first transition (§3.7). Legal uses `0.5 × accessDelta`. The 1804 stored access/legal stay exactly as the 017 regime tables, so 013–017 anchors remain exact at t=0.
 
 | doctrine    | positive deltas                                  | negative deltas              |
 | ----------- | ------------------------------------------------ | ---------------------------- |
@@ -148,9 +152,15 @@ Sparse; applied to the **target** access/legal when a nation has transitioned (�
 | theocratic  | clergy +0.15, officials +0.05                    | labour −0.05                 |
 | customary   | landed +0.05, peasantry +0.05                    | capital −0.05                |
 
-**Baseline rule:** the 1804 access/legal values stay exactly as the 017 regime tables. Doctrine deltas activate only after a nation's first transition, so 013–017 anchors remain exact at t=0. This is a pinned implementation choice, not a spike value.
+### 2.7 Autonomy access deltas (`AUTONOMY_ACCESS`, candidate)
 
-### 2.7 New regime tables (candidate)
+Sparse; applied while `autonomy` is true, on top of regime and doctrine. Legal uses `0.5 × accessDelta`.
+
+| positive                                                                                       | negative                        |
+| ---------------------------------------------------------------------------------------------- | ------------------------------- |
+| landed +0.05, peasantry +0.05, artisans +0.05, labour +0.05, capital +0.05, pastoralists +0.05 | officials −0.05, planters −0.10 |
+
+### 2.8 New regime tables (candidate)
 
 `ACCESS` (11 interests: landed, planters, peasantry, artisans, labour, capital, officials, clergy, military, pastoralists, coerced):
 
@@ -166,45 +176,57 @@ Sparse; applied to the **target** access/legal when a nation has transitioned (�
 | military  | 0.7    | 0.6      | 0.1       | 0.2      | 0.05   | 0.6     | 0.7       | 0.4    | 0.9      | 0.2          | 0.0     |
 | one_party | 0.5    | 0.5      | 0.4       | 0.5      | 0.7    | 0.5     | 0.8       | 0.3    | 0.6      | 0.4          | 0.1     |
 
-`ORG_MULT`: `military 0.6`, `one_party 1.1`. `REGIME_BONUS`: `military 12`, `one_party 6`. All candidate; the spike may adjust.
+`ORG_MULT`: `military 0.6`, `one_party 1.1`. `REGIME_BONUS`: `military 12`, `one_party 6`. `SUPPRESSION_BONUS`: `military 0.30`, `one_party 0.25` (candidate). `REACTION_REGIMES` adds `military`, `one_party`.
+
+### 2.9 Ideology index for relations/diplomacy
+
+`IDEOLOGY_INDEX` preserves the five legacy indexes so the 015 stance anchors hold: `reactionary 0`, `theocratic 1`, `customary 2`, `mercantile 3`, `liberal 4`. `nationalist 3` and `labour 4` are the least disruptive mapping (same scale, no `/3` change); the spike may refine them. The function reads stored `nation.ideology`.
 
 ## 3. Transition model
 
 ### 3.1 Signals
 
-- `ideaShare(world, nation, idea)` and `ideaDominant` from 017.
-- `ideaSocial(world, nation, idea)` for the autonomy gate and logged bands.
+- `ideaShare`, `ideaSocial`, `ideaDominant` (017), using the previous world-step view.
 - `nation.rulingBloc` (live top-3 by `voteFor`).
 - `contradiction.intensity` / `deriveTier` (antagonistic at ≥70).
 - `legitimacy`, `coercion`, `debtRatioOf(nation)`.
-- `nation.lastTransition`, `transitionCooldown`, `captureChoice`, `playerSide`, `autonomy`.
+- `lastTransition`, `transitionCooldown`, `captureChoice`, `playerSide`, `autonomy`, `lastRepressionTick`, `lastConcessionTick`.
 
-Carrier definition: an interest is a carrier of `idea` when `interests[id].ideas?.[idea] >= CARRIER_PRESENCE` (candidate 25). `carrierShare` is the carrier `voteFor` sum over the ruling-bloc `voteFor` sum, clamped 0–1.
+**Carrier coalitions** (`IDEA_CARRIERS`):
 
-### 3.2 Capture (doctrine changes, institutions stay)
+| idea                  | carriers                           |
+| --------------------- | ---------------------------------- |
+| `reaction`            | landed, clergy, military, planters |
+| `liberalism`          | capital, officials, artisans       |
+| `nationalism`         | officials, military, peasantry     |
+| `labour_organisation` | labour, artisans, peasantry        |
+
+`coalitionWeight(idea) = Σ voteFor(entry,id,regime) × presence(id,idea)/100` over carriers present in the roster. `blocWeight = Σ voteFor` over `rulingBloc`. `coalitionShare = coalitionWeight / blocWeight`, clamped 0–1; 0 if the bloc is empty. `challengerFor` is the idea with the largest coalition share whose doctrine differs from `nation.ideology` and is not `incumbentIdea`.
+
+### 3.2 Capture (doctrine changes, institutions stay) — **PROVISIONAL gate**
 
 All nations are eligible. Fire when **all** hold:
 
-1. `ideaDominant(nation)` is an idea whose doctrine differs from `nation.ideology`.
-2. `ideaShare(challenger) >= CAPTURE_SHARE` (candidate 50).
-3. `ideaShare(challenger) - ideaShare(incumbentIdea) >= MARGIN` (candidate 8).
-4. `carrierShare(challenger) >= CARRIER_BLOC_SHARE` (candidate 0.5).
-5. `world.clock.tick >= nation.transitionCooldown`.
-6. The nation is not `unexplored` and has a roster.
+1. A challenger exists.
+2. `coalitionShare(challenger) >= COALITION_SHARE` (candidate 0.50).
+3. `coalitionShare(challenger) - coalitionShare(incumbentIdea) >= COALITION_MARGIN` (candidate 0.10).
+4. `ideaShare(challenger) >= CAPTURE_FLOOR` (candidate 25).
+5. `world.clock.tick >= max(MIN_TRANSITION_TICK, transitionCooldown)` (candidate 12).
+6. The nation is populated and has a roster.
 
-Effect: `nation.ideology = DOCTRINE_FOR_IDEA[challenger]`; regime unchanged; `transitionCooldown = tick + CAPTURE_COOLDOWN` (candidate 24); legitimacy `- CAPTURE_LEGITIMACY` (candidate 3); coercion recomputed from the current regime; `lastTransition` recorded with cause `capture`; access/legal targets update (§3.6). Emit `regime_capture` bulletin for the player nation.
+Effect: `nation.ideology = DOCTRINE_FOR_IDEA[challenger]`; regime unchanged; `transitionCooldown = tick + CAPTURE_COOLDOWN` (24); legitimacy `- CAPTURE_LEGITIMACY` (3); coercion recomputed from the current regime after the legitimacy shock; `lastTransition` recorded with cause `capture`; access/legal targets update; `regime_capture` bulletin for the player.
 
 ### 3.3 Concession (the incumbent breaks before a majority)
 
 All nations are eligible. Fire when **all** hold:
 
-1. A contradiction exists at antagonistic tier (`intensity >= 70`) **or** `national-question` is at trenchant/antagonistic.
-2. `nation.legitimacy < CONCESSION_LEGITIMACY` (candidate 40).
-3. The challenger is the largest non-incumbent idea share and `ideaShare(challenger) >= CONCESSION_FLOOR` (candidate 25).
-4. `world.clock.tick >= nation.transitionCooldown`.
-5. The cabinet has not repressed the principal contradiction in the last `REPRESSION_WINDOW` months (candidate 12). If it has, add `REPRESSION_CONCESSION_PENALTY` (candidate 10) to the legitimacy threshold; if it has conceded recently, subtract `CONCESSION_BONUS` (candidate 5).
+1. A contradiction is antagonistic **or** `national-question` is trenchant/antagonistic.
+2. `legitimacy < threshold`, where `threshold = CONCESSION_LEGITIMACY (40) + (tick - lastRepressionTick < REPRESSION_WINDOW (12) ? REPRESSION_CONCESSION_PENALTY (10) : 0) - (tick - lastConcessionTick < REPRESSION_WINDOW ? CONCESSION_BONUS (5) : 0)`.
+3. `coalitionShare(challenger) >= CONCESSION_COALITION_FLOOR` (0.35).
+4. `ideaShare(challenger) >= CONCESSION_IDEA_FLOOR` (25).
+5. `world.clock.tick >= max(MIN_TRANSITION_TICK, transitionCooldown)`.
 
-Effect: as capture, but cause `concession`; the incumbent doctrine changes even without a majority. This is the “revolution from above” path. The concession does **not** change the regime; the institutional rupture can follow after consolidation.
+Effect: as capture, cause `concession`; regime unchanged. `lastConcessionTick = tick`. This is the crisis path that can install a doctrine without a majority. It does not change institutions; rupture can follow after consolidation.
 
 ### 3.4 Rupture (institutions change)
 
@@ -212,13 +234,13 @@ Eligibility: `nation.kind === 'sovereign'` (candidate; spike may widen to `de-fa
 
 Fire when **all** hold:
 
-1. `nation.lastTransition` exists with cause `capture` or `concession` and `tick - lastTransition.tick >= CONSOLIDATION` (candidate 24).
-2. `ideaShare(challenger) - ideaShare(incumbentIdea) >= MARGIN` (candidate 8).
-3. A contradiction is antagonistic **or** `national-question` is antagonistic.
-4. `nation.coercion < RUPTURE_COERCION` (candidate 30) **or** `debtRatioOf(nation) > RUPTURE_DEBT` (candidate 2).
-5. `world.clock.tick >= nation.transitionCooldown` (a rupture cooldown, candidate 120).
+1. `lastTransition` cause `capture` or `concession`; `tick - lastTransition.tick >= CONSOLIDATION` (24).
+2. Incumbent collapse: `coalitionShare(incumbentIdea) < RUPTURE_COALITION_FLOOR` (0.40) **or** `ideaShare(incumbentIdea) < RUPTURE_FLOOR` (35).
+3. `coalitionShare(challenger) - coalitionShare(incumbentIdea) >= COALITION_MARGIN` (0.10).
+4. Crisis: `(debtRatio > RUPTURE_DEBT (2) AND legitimacy < RUPTURE_LEGITIMACY (40))` **or** `(coercion < RUPTURE_COERCION (30) AND legitimacy < RUPTURE_LEGITIMACY)` **or** `(a contradiction is antagonistic AND legitimacy < RUPTURE_CRISIS_LEGITIMACY (35))`.
+5. `world.clock.tick >= transitionCooldown`.
 
-**6C destination.** The new doctrine's feasible set:
+**6C destination.** `feasible = FEASIBLE_REGIMES[doctrine]`:
 
 | doctrine    | feasible regimes                    |
 | ----------- | ----------------------------------- |
@@ -230,86 +252,103 @@ Fire when **all** hold:
 | theocratic  | theocratic, absolutist              |
 | customary   | communal, absolutist                |
 
-Within the feasible set, first match in this deterministic order:
+Each rule must select a member of `feasible`; otherwise it is skipped:
 
-1. `military` if the military interest is in the top-2 bloc and `coercion >= MILITARY_COERCION` (candidate 60).
-2. `one_party` if labour, artisans or peasantry is in the top-2 and the bloc's average organisation `>= ONE_PARTY_ORG` (candidate 50).
-3. `theocratic` if clergy is in the top-2 and `legitimacy >= THEOCRATIC_LEGITIMACY` (candidate 50).
-4. `absolutist` if landed is in the top-2 and peasantry is not.
-5. `constitutional` if capital or officials is in the top-2.
-6. `communal` if peasantry or pastoralists is in the top-2.
-7. Otherwise the first regime in the feasible set's canonical order.
+1. `military` if feasible and the military interest is top-2 and (`legitimacy < MILITARY_LEGITIMACY (35)` or `coercion >= MILITARY_COERCION (60)`).
+2. `one_party` if feasible and labour, artisans or peasantry is top-2 and `coalitionShare(incumbentIdea) >= ONE_PARTY_COALITION (0.50)` and the ruling bloc's average organisation `>= ONE_PARTY_ORG (25)`.
+3. `theocratic` if feasible and clergy is top-2 and `legitimacy >= THEOCRATIC_LEGITIMACY (50)`.
+4. `absolutist` if feasible and landed is top-2 and peasantry is not.
+5. `constitutional` if feasible and capital or officials is top-2.
+6. `communal` if feasible and peasantry or pastoralists is top-2.
+7. Otherwise the first regime in the feasible canonical order.
 
-Effect: `nation.regime = destination`; doctrine unchanged; `transitionCooldown = tick + RUPTURE_COOLDOWN`; legitimacy `- RUPTURE_LEGITIMACY` (candidate 10); coercion recomputed; `lastTransition` recorded with cause `rupture`; access/legal targets update; emit `regime_rupture` bulletin.
+Effect: `nation.regime = destination`; doctrine unchanged; `transitionCooldown = tick + RUPTURE_COOLDOWN` (120); legitimacy `- RUPTURE_LEGITIMACY` (10); coercion recomputed; every interest's `organisation = round6(organisationFor(id, nation, newRegime))`; `lastTransition` cause `rupture`; access/legal targets update; `regime_rupture` bulletin.
 
-### 3.5 Stability
+### 3.5 Stability, precedence and cooldowns
 
-- `MARGIN` applies to both capture and rupture: the challenger must lead the incumbent's favoured idea by the margin, not merely cross 50 %.
-- Cooldowns: `CAPTURE_COOLDOWN` (24) for capture/concession, `RUPTURE_COOLDOWN` (120) for rupture/restoration.
-- A failed restoration does not reset the capture cooldown; it marks `lastTransition.restorationAttempted = true`.
-- The margin may be replaced by an N-month streak only if the spike shows one-month share spikes; that would add a small save field.
+- One transition per nation per tick; precedence capture → concession → rupture → restoration.
+- `COALITION_MARGIN` is the capture brake. The doctrine self-weight is the consolidation force; the spike measures reversals.
+- Capture and concession set a 24-month cooldown; rupture and restoration set a 120-month cooldown that also blocks capture.
+- Rupture requires a 24-month consolidation after a capture/concession.
+- Restoration is exempt from `transitionCooldown` during its window; it is the counter-move.
 
 ### 3.6 Access drift and live bloc
 
 - `targetAccessFor(nation)` = `ACCESS[regime]` + (if the nation has transitioned) `DOCTRINE_ACCESS[ideology]` + (if `autonomy`) `AUTONOMY_ACCESS`, clamped 0–1; legal uses the same deltas with the 0.5 factor.
-- Each tick, before `refreshPowersShared`: `access += (target - access) / ACCESS_DRIFT` (candidate 18), `legal += (target - legal) / ACCESS_DRIFT`, clamped.
-- At t=0 the stored access/legal remain the 017 values (no delta), so the 1804 anchors stay exact.
-- `nation.rulingBloc = rulingBlocFor(...)` each tick after `refreshPowersShared`, before `runIdeas`. At t=0/tick 1 the live bloc matches the seeded bloc.
-- Power is recomputed each tick from the drifting access/legal; no extra state.
+- Each tick before `refreshPowersShared`: `access = round6(clamp(access + (target - access) / ACCESS_DRIFT, 0, 1))`; same for legal. `ACCESS_DRIFT` candidate 18.
+- At t=0 the stored access/legal remain the 017 values (no delta); the 1804 anchors stay exact.
+- `nation.rulingBloc = rulingBlocFor(...)` each tick after `refreshPowersShared`, before ideas. At t=0/tick 1 the live bloc matches the seed.
 
 ### 3.7 Defeat shock
 
-In `war.js`, when a war concludes, for each nation on the losing side:
+In `war.js`, after `applyPeaceTerms` and before the war is removed, for each nation on the losing side (not just the first):
 
-- `legitimacy = clamp(legitimacy - DEFEAT_LEGITIMACY, 0, 100)` (candidate 8).
-- `coercion = clamp(coercion - DEFEAT_COERCION, 0, 100)` (candidate 5).
-- `debt = clamp(debt + DEFEAT_DEBT × annualRevenue, 0, 3 × annualRevenue)` (candidate 0.5).
-- The shock is ordinary state mutation; it counts toward the §3.3/§3.4 crisis conditions on the next transition check. No imposed regime, no `kind`/`clientOf` change beyond the existing 015 peace terms.
+- `legitimacy = round6(clamp(legitimacy - DEFEAT_LEGITIMACY, 0, 100))` with `DEFEAT_LEGITIMACY = 3` **additional** to the existing 015 −5 (total −8).
+- `coercion = round6(clamp(coercion - DEFEAT_COERCION, 0, 100))` (5).
+- `debt = round6(clamp(debt + DEFEAT_DEBT × annualRevenueOf(nation), 0, 3 × annualRevenueOf(nation)))` (0.5).
+- `fiscal-consent` and `world-subordination` each `+ DEFEAT_CONTRADICTION` (5) **additional** to the existing +5 (total +10), clamped 0–100.
+- Draws and no-loser wars: no shock. No imposed regime, no `kind`/`clientOf` change beyond 015's terms.
+- G9 asserts `debt <= 3 × annualRevenueOf(nation)` immediately after the shock.
 
 ## 4. Counterrevolution (thin)
 
-- After a capture/rupture, `lastTransition.from` stores the displaced `{regime, ideology, bloc}`.
-- During `RESTORATION_WINDOW` (candidate 24–60 months) and only once (`restorationAttempted === false`), a restoration attempt may fire when **all** hold:
-  1. The displaced bloc's average organisation `>= RESTORATION_ORG` (candidate 50).
-  2. Reaction presence among the displaced bloc `>= RESTORATION_REACTION` (candidate 25).
-  3. The new order is weak: `legitimacy < RESTORATION_LEGITIMACY` (candidate 40) **or** `coercion < RESTORATION_COERCION` (candidate 30).
-  4. The player stance, if the player is the captured nation: `resist` lowers the legitimacy threshold by `RESTORATION_STANCE` (candidate 10); `accept` raises it by the same.
-- Outcome: if `from.regime` is in the feasible set of `from.ideology`, restore it; otherwise pick a `military` hybrid with `from.ideology` if military is feasible; otherwise restore the doctrine only (regime stays).
-- Effect: `lastTransition` cause `restoration`, `transitionCooldown = tick + RUPTURE_COOLDOWN`; legitimacy `- RUPTURE_LEGITIMACY`; access targets update; emit `regime_restoration` bulletin.
-- A failed attempt sets `restorationAttempted = true`; the capture record remains.
+- After a capture/rupture/concession, `lastTransition` stores `id`, `from {regime, ideology, bloc, idea}`, `to {regime, ideology}`, `transitionTick` and `restorationAttempted`.
+- Window: `age = tick - transitionTick`; `CONSOLIDATION <= age <= RESTORATION_WINDOW` (candidate 60). Restoration is exempt from `transitionCooldown`.
+- Gate: the displaced bloc (filter to interests that still exist) has average organisation `>= RESTORATION_ORG` (candidate 25) and reaction presence `>= RESTORATION_REACTION` (25).
+- Deterministic contest: `oldStrength = Σ voteFor(displaced) × (1 + organisation/100)`, `newStrength = Σ voteFor(current rulingBloc)`. Player stance multiplies `oldStrength` by `1 + RESTORATION_STANCE` (resist) or `1 - RESTORATION_STANCE` (accept), candidate 0.10.
+- If `oldStrength > newStrength × RESTORATION_RATIO` (candidate 1.0), restore; otherwise the attempt fails.
+- Outcome on success: if `from.regime` is in `FEASIBLE_REGIMES[from.ideology]`, restore it; else `military` with `from.ideology` if feasible; else restore the doctrine only.
+- Effect: `restorationAttempted = true`; on success set the restored order, `transitionCooldown = tick + RUPTURE_COOLDOWN`, legitimacy `- RUPTURE_LEGITIMACY`, access targets update, `regime_restoration` bulletin; on failure only the flag and a record.
+- One attempt per transition. A later transition replaces `lastTransition` and starts a new cycle. Concession is counter-revolutionable on the same terms.
 - No foreign patrons, no exile armies, no territory change.
 
 ## 5. Autonomy and the national question
 
-- Autonomy is a **boolean** on a dependent nation (`kind` in `EXTRACTION_KINDS`: colony, company, client, vassal, tributary, partitioned). `kind` and `clientOf` stay unchanged.
-- Grant gate, on a **nationalist capture** with `autonomy === false`, all:
-  1. `ideaShare(nationalism) >= CAPTURE_SHARE` and the capture fired.
-  2. Metropole weakness: the suzerain (`clientOf ?? domainOf(world, id)`) is at war, or its `legitimacy < AUTONOMY_METROPOLE_LEGITIMACY` (candidate 40), or the relation stance `<= AUTONOMY_STANCE` (candidate −40); **or** local organisation: the nationalist carriers' average organisation `>= AUTONOMY_ORG` (candidate 60).
-- Effect: `autonomy = true`; recognition improves one step (`RECOGNITION` index −1, min 0); `AUTONOMY_ACCESS` applies; `national-question` intensity reduced by `AUTONOMY_REDUCTION` (candidate 20); the national-question legitimacy penalty is softened (`AUTONOMY_LEGITIMACY`, candidate +2); emit `autonomy_granted`.
-- A **reactionary capture** sets `autonomy = false`, restores the legitimacy penalty, and intensifies the national question; emit `autonomy_revoked`. Recognition is not reversed (it is sticky).
-- Sovereignty, independence, `kind` change, recognition as a subject, and territory are 019.
+- Autonomy is a **boolean** on a dependent nation (`kind` in `EXTRACTION_KINDS`). `kind` and `clientOf` stay unchanged. **International recognition is not changed in 018**; the flag is the status, and 019 owns recognition/independence.
+- Grant gate, on a **nationalist capture** with `autonomy === false`:
+  1. The capture fired.
+  2. Metropole weakness: suzerain (`clientOf ?? domainOf(world, id)`, with self/missing/partitioned → false) is at war, or its `legitimacy < AUTONOMY_METROPOLE_LEGITIMACY` (40), or the relation stance `<= AUTONOMY_STANCE` (−40); **or** `coalitionShare(nationalism) >= AUTONOMY_COALITION` (0.60).
+- Effect: `autonomy = true`; access target includes `AUTONOMY_ACCESS`; the national-question input is multiplied by `AUTONOMY_NQ_FACTOR` (0.7) persistently, and the legitimacy penalty uses the same factor; `autonomy_granted` bulletin.
+- A **reactionary capture** sets `autonomy = false`, restores the input, adds `AUTONOMY_REVOKE_NQ` (10) to the national-question intensity, and emits `autonomy_revoked`.
+- Sovereignty, independence, `kind`, recognition, territory are 019.
 
 ## 6. Player capture event (8C-lite)
 
-- When `world.player`'s nation changes regime or doctrine, set `captureChoice = { tick, stance: null, deadlineTick: tick + CAPTURE_CHOICE_DEADLINE }` (candidate 12) if the player is not already in `restoration`.
-- Emit a `capture_choice` bulletin with the old/new order and the deadline.
-- The choice is injected through `options.playerStance` (`accept` / `resist`) on the next tick; it sets `captureChoice.stance` and `playerSide = 'government'` (accept) or `'restoration'` (resist). The stance modifies the §4 restoration threshold. It does **not** directly choose the outcome.
-- If no choice by the deadline, default `accept`; `time can always advance` (ADR-006 §4).
-- 8C-full (the player actually directs the restoration bloc; the state runs on AI) is **out of scope** and flagged for 019. The `playerSide` field is the handoff.
-- The player's cabinet still uses the normal budget and default drift; the stance is not a free extra instrument.
+- On a player-nation transition, if `captureChoice === null`, set `captureChoice = { tick, stance: null, deadlineTick: tick + CAPTURE_CHOICE_DEADLINE (12), transitionId }` and emit `capture_choice`.
+- The choice is injected through `options.playerStance` on a later tick; it is accepted only while `tick <= deadlineTick` and `stance === null`. Late input is ignored.
+- `accept`: `stance = 'accept'`, `playerSide = 'government'`; co-opts the old bloc and lowers restoration odds by `RESTORATION_STANCE`.
+- `resist`: `stance = 'resist'`, `playerSide = 'restoration'`; backs the old bloc and raises restoration odds by `RESTORATION_STANCE`.
+- If no choice by the deadline, default `accept`; time always advances (ADR-006 §4).
+- `playerSide` resets to `'government'` when the restoration window closes or the attempt resolves; `captureChoice` is cleared at the same time.
+- Restoration eligibility starts at `lastTransition.tick + CONSOLIDATION` (24), after the 12-month deadline.
+- 8C-full (the player directs the restoration bloc; the state runs on AI) is out of scope and flagged for 019. The `playerSide` field is the handoff.
+- The player's cabinet still uses the normal budget and default drift; the stance is not an extra instrument.
 
 ## 7. Records, bulletins and save v8
 
 ### 7.1 Records
 
-- `world.records.transitions` ring, cap `TRANSITION_RING` (candidate 240): `{ nation, tick, date, cause, fromRegime, fromIdeology, toRegime, toIdeology, idea, share, decisive, fromBloc, toBloc }`.
-- Per-nation `lastTransition` (same fields minus `nation`) plus `restorationAttempted`.
-- `decisive` is a short enum: `share`, `bloc`, `contradiction`, `legitimacy`, `coercion`, `debt`, `defeat`, `autonomy`, `stance`.
-- Outcomes ring and world log unchanged.
+- `world.records.transitions` ring, cap `TRANSITION_RING` (240), with a monotonic `transitionSeq`: `{ id, nation, tick, date, cause, fromRegime, fromIdeology, toRegime, toIdeology, idea, share, decisive, fromBloc, toBloc }`.
+- Per-nation `lastTransition`: same fields minus `nation`, plus `restorationAttempted`.
+- `decisive` enum: `coalition`, `margin`, `idea_floor`, `contradiction`, `legitimacy`, `coercion`, `debt`, `defeat`, `autonomy`, `contest`, `stance`. `share` is the challenger's coalition share (6 dp) or `null` for causes where it does not apply.
+- `fromBloc`/`toBloc` store interest ids, filtered to existing interests on read (abolition can remove planters/coerced).
+- Outcomes and world log unchanged.
 
 ### 7.2 Bulletins
 
-New kinds: `regime_capture`, `regime_concession`, `regime_rupture`, `regime_restoration`, `autonomy_granted`, `autonomy_revoked`, `capture_choice`. Severity/deadline pinned in the §9 constants table. Player-targeted bulletins only where the existing pattern applies; the capture choice is player-only.
+New kinds: `regime_capture`, `regime_concession`, `regime_rupture`, `regime_restoration`, `autonomy_granted`, `autonomy_revoked`, `capture_choice`.
+
+| kind               | source | target | severity | deadline |
+| ------------------ | ------ | ------ | -------- | -------- |
+| regime_capture     | world  | player | 2        | 3        |
+| regime_concession  | world  | player | 2        | 3        |
+| regime_rupture     | world  | player | 3        | 4        |
+| regime_restoration | world  | player | 3        | 4        |
+| autonomy_granted   | world  | player | 1        | 3        |
+| autonomy_revoked   | world  | player | 1        | 3        |
+| capture_choice     | world  | player | 3        | 12       |
+
+Transition bulletins are **player-only**; the transitions ring records all AI events. Add the seven kinds to the `world.test` allowlist if they are pushed as world events.
 
 ### 7.3 Save v8
 
@@ -318,154 +357,172 @@ WorldState {
   version: 8, engine: 6, clock, nations, player,
   meta, relations, wars, nonAggression,
   trade: { nu, pairs, ref, prices, routes },
-  records: { bulletins, history, outcomes, worldLog, instrumentCounts, transitions }
+  records: { bulletins, history, outcomes, worldLog, instrumentCounts, transitions, transitionSeq }
 }
-NationState += ideology: string            // now stored, not derived
+NationState += ideology: string            // stored doctrine (7)
 NationState += autonomy: boolean
-NationState += captureChoice: null | { tick, stance, deadlineTick }
+NationState += captureChoice: null | { tick, stance: null|'accept'|'resist', deadlineTick, transitionId }
 NationState += playerSide: 'government' | 'restoration'
-NationState += lastTransition: null | { ... }
+NationState += lastTransition: null | { id, tick, cause, fromRegime, fromIdeology, fromBloc, fromIdea, toRegime, toIdeology, restorationAttempted }
 NationState += transitionCooldown: number
+NationState += lastRepressionTick: number
+NationState += lastConcessionTick: number
 ```
 
-- `encodeV8`/`decodeV8`; `migrateV7` validates with the v7 profile, maps the old ideology names, sets `autonomy=false`, `captureChoice=null`, `playerSide='government'`, `lastTransition=null`, `transitionCooldown=0`, `records.transitions=[]`.
-- v8→v7 projection maps `nationalist` and `labour` to `constitutionalism` (documented lossy compatibility only) and drops the new fields; v8→v6/v5 project from v7.
-- Save gate **< 2 MB @2004** (v7 1,652,309 B + per-nation fields + 240-entry ring).
-- Migration deterministic: two runs byte-identical.
+- `encodeV8`/`decodeV8`; `migrateV7` validates with `assertV7Invariants` (version 7/engine 5, no v8 fields), maps the legacy ideology names idempotently (`LEGACY_TO_DOCTRINE[name] ?? name`, then validate), sets `autonomy=false`, `captureChoice=null`, `playerSide='government'`, `lastTransition=null`, `transitionCooldown=0`, `lastRepressionTick=-Infinity` (encoded as a null sentinel or `-1`), `lastConcessionTick=-1`, `records.transitions=[]`, `transitionSeq=0`.
+- `assertInvariants` is the v8 profile and accepts only the seven doctrines; `assertV7Invariants` keeps the v7 body for `decodeV7` and `migrateV6` outputs. `migrateV6` seeds ideas through the legacy alias rows before `migrateV7`.
+- `encodeV5`/`encodeV6`/`encodeV7` accept a v8 world and project; the shared `encodeNationV4` applies the exhaustive reverse map `reactionary→absolutism, liberal→constitutionalism, mercantile→mercantilism, theocratic→theocratic, customary→customary, nationalist→constitutionalism, labour→constitutionalism`.
+- Save gate **< 2 MB @2004**. Measured budget: v7 @2004 **1,660,967 B**; ring 240 ≈ 80 KB; per-nation fields ≈ 45 KB; `lastTransition` ≈ 106 KB; projected **≈ 1.89 MB**. Migration is deterministic and byte-identical.
 
 ## 8. Tests and gates
 
-| Gate                 | Measure                                                                                                                                                                                      |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 schema            | v8/engine 6; 333 entities / 332 populated; 9 regimes; 7 doctrines; `autonomy` boolean; `captureChoice`/`playerSide`/`lastTransition`/`transitionCooldown` valid; 013–017 invariants retained |
-| G2 determinism       | identical `worldHash` at 1/12/120 ticks; save→load→tick identical; `migrateV7` deterministic and byte-identical                                                                              |
-| G3 1804 anchor       | seed regime/doctrine counts exact; stored access/legal identical to 017 (no doctrine delta at seed); no transition at t=0; 017 idea anchors exact                                            |
-| G4 capture           | scripted fixture: share 50, margin 8, carrier bloc 0.5; doctrine changes, regime stays; cooldown set; record valid                                                                           |
-| G5 concession        | antagonistic contradiction + legitimacy 40 + largest non-incumbent; recent repression raises the threshold; record valid                                                                     |
-| G6 rupture           | prior capture + 24-month consolidation + crisis; 6C destination exact for a fixture; `military`/`one_party` reachable; dependent ineligible; cooldown set                                    |
-| G7 counterrevolution | weak capture + strong old bloc restores or military-hybrids; one attempt; `resist` lowers the threshold, `accept` raises it; strong capture survives                                         |
-| G8 autonomy          | nationalist capture in a dependent + metropole weakness or local org; flag true; recognition step; access tilt; national-question reduction; reactionary capture revokes                     |
-| G9 defeat shock      | scripted lost war: legitimacy −8, coercion −5, debt +0.5×annual; counts as crisis; no regime imposition; existing peace terms unchanged                                                      |
-| G10 player capture   | event on player capture; `options.playerStance` accept/resist; deadline default accept; `playerSide` handoff; 8C-full absent                                                                 |
-| G11 live bloc        | top-3 changes with access/power; idea shares reflect the current bloc; t=0/tick-1 bloc matches seed                                                                                          |
-| G12 records          | transitions ring valid, capped, sorted, live ids, causes and decisive values valid; per-nation `lastTransition` valid                                                                        |
-| G13 save v8          | round-trip at 1804/2004/2400; `migrateV7`; < 2 MB @2004; v7/v6/v5 codecs still pass; v8→v7 projection                                                                                        |
-| G14 performance      | 100 ticks < 9 s; p95 non-refresh < 100 ms; refresh < 250 ms (keep the 017 envelope unless the spike measures a reason to change; any change requires user approval)                          |
-| G15 regression       | all existing engine tests updated (ideology names); 17 Playwright; `check` + `format:check`; 0 NaN; 0 debt violations                                                                        |
-| G16 no dates + git   | no year literal other than 1804; no calendar comparison; baseline tag `spec-017-clean`; one commit per worker/fix; `spec-018-clean`; clean tree                                              |
+| Gate                 | Measure                                                                                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| G1 schema            | v8/engine 6; 333 entities / 332 populated; 9 regimes; 7 doctrines; `autonomy` boolean; `captureChoice`/`playerSide`/`lastTransition`/`transitionCooldown`/last-tick fields valid; 013–017 invariants retained; `assertV7Invariants` still passes v7 fixtures |
+| G2 determinism       | identical `worldHash` at 1/12/120 ticks; save→load→tick identical; `migrateV7` deterministic and byte-identical                                                                                                                                              |
+| G3 1804 anchor       | exact seed regime/doctrine histogram (§2.3); stored access/legal identical to 017; idea anchors reaction adopted 314 / dominant 319, liberal 9 / 13; **zero transitions before tick 12**; no transition at t=0                                               |
+| G4 capture           | coalition fixture: 50 % coalition, 10-point lead, 25 % idea floor; doctrine changes, regime stays; cooldown set; record valid; `mercantile` seed does not self-capture                                                                                       |
+| G5 concession        | antagonistic contradiction + scalar legitimacy threshold; last-repression penalty and last-concession bonus exact at the 12-month boundary; record valid                                                                                                     |
+| G6 rupture           | incumbent collapse + 24-month consolidation + crisis; one fixture per doctrine proving the destination is always in `FEASIBLE_REGIMES`; `military`/`one_party` reachable; dependent ineligible; organisation recomputed; cooldown set                        |
+| G7 counterrevolution | weak capture + strong old bloc: contest restores; strong capture: contest fails; `resist` shifts the contest, `accept` shifts it back; one attempt per transition; window `[24, 60]`; post-capture stance changes (cache invalidated)                        |
+| G8 autonomy          | nationalist capture in a dependent + metropole weakness or 60 % coalition; flag true; `AUTONOMY_ACCESS` applied; persistent NQ factor; reactionary capture revokes; `recognition`/`kind`/`clientOf` unchanged                                                |
+| G9 defeat            | scripted lost war: total legitimacy −8, coercion −5, debt +0.5×annual (clamped), contradictions +10 total; counts toward the crisis half; no imposed regime; `debt <= 3 × annualRevenueOf` immediately after                                                 |
+| G10 player capture   | event on player capture; `options.playerStance` accept/resist; late input ignored; deadline default accept; `playerSide` reset; 8C-full absent                                                                                                               |
+| G11 live bloc        | top-3 changes with access/power; idea shares reflect the current bloc; t=0/tick-1 bloc matches seed                                                                                                                                                          |
+| G12 records          | transitions ring valid, capped, sorted, live ids, causes and decisive values valid; `transitionSeq` monotonic; per-nation `lastTransition` valid; abolished-interest ids filtered                                                                            |
+| G13 save v8          | round-trip at 1804/2004/2400; `migrateV7` from v7 and v6; < 2 MB @2004; v7/v6/v5 codecs still pass; exhaustive v8→v7 projection; `assertV7Invariants`                                                                                                        |
+| G14 performance      | 100 ticks < **9 s**; p95 non-refresh < 100 ms; refresh < 250 ms; transition detection ≤ **2 ms/tick**; the spike reports the margin; an overshoot is STOP-and-REPORT for user approval                                                                       |
+| G15 regression       | all existing engine tests updated (ideology names, v8, 9 regimes, bulletin count); 17 Playwright; `check` + `format:check`; 015 stance anchors re-asserted; 0 NaN; 0 debt violations                                                                         |
+| G16 no dates + git   | no year literal other than 1804; no calendar comparison; baseline tag `spec-017-clean`; A then B commits; `spec-018-clean`; clean tree                                                                                                                       |
 
-**Logged, not gated (2400 ticks):** transition counts by cause and decade; 2004 regime/doctrine mix; reaction mean share and adoption count; counterrevolution attempts/successes; autonomy grants/revocations; max transitions per nation; reversals within 60 months; 0 NaN; `assertInvariants` every 120 ticks; perf and save size.
+**Logged, not gated (2400 ticks):** transition counts by cause and decade; 2004 regime/doctrine mix; reaction mean share and adoption count; **non-reaction defined as `ideaDominant !== 'reaction'` and also reported by doctrine**; counterrevolution attempts/successes; autonomy grants/revocations; max transitions per nation; reversals within 60 months; 0 NaN; `assertInvariants` every 120 ticks; perf and save size.
+
+**Non-vacuity bands (spike):** at least one non-reaction capture, one rupture, one restoration attempt and one autonomy grant across 2400 ticks, or a written justification in the spike report. A system that is inert does not pass.
 
 ## 9. Candidate constants (spike-pinned)
 
 All rows are **candidate** until the §10 spike report replaces them with measured values. No worker may dispatch on a candidate value.
 
-| #   | Constant                        | Candidate             | Note                                |
-| --- | ------------------------------- | --------------------- | ----------------------------------- |
-| 1   | `CAPTURE_SHARE`                 | 50                    | 017's state adoption threshold      |
-| 2   | `MARGIN`                        | 8                     | challenger lead over incumbent idea |
-| 3   | `CARRIER_PRESENCE`              | 25                    | carrier definition                  |
-| 4   | `CARRIER_BLOC_SHARE`            | 0.5                   | carrier vote share of the bloc      |
-| 5   | `CAPTURE_COOLDOWN`              | 24                    | months                              |
-| 6   | `RUPTURE_COOLDOWN`              | 120                   | months                              |
-| 7   | `CONSOLIDATION`                 | 24                    | months between capture and rupture  |
-| 8   | `CAPTURE_LEGITIMACY`            | 3                     | shock                               |
-| 9   | `RUPTURE_LEGITIMACY`            | 10                    | shock                               |
-| 10  | `CONCESSION_LEGITIMACY`         | 40                    | threshold                           |
-| 11  | `CONCESSION_FLOOR`              | 25                    | challenger share                    |
-| 12  | `REPRESSION_WINDOW`             | 12                    | months                              |
-| 13  | `REPRESSION_CONCESSION_PENALTY` | 10                    | threshold delta                     |
-| 14  | `CONCESSION_BONUS`              | 5                     | threshold delta                     |
-| 15  | `RUPTURE_COERCION`              | 30                    | crisis                              |
-| 16  | `RUPTURE_DEBT`                  | 2                     | debt ratio                          |
-| 17  | `MILITARY_COERCION`             | 60                    | destination                         |
-| 18  | `ONE_PARTY_ORG`                 | 50                    | destination                         |
-| 19  | `THEOCRATIC_LEGITIMACY`         | 50                    | destination                         |
-| 20  | `ACCESS_DRIFT`                  | 18                    | months to converge                  |
-| 21  | `RESTORATION_WINDOW`            | 24–60                 | months                              |
-| 22  | `RESTORATION_ORG`               | 50                    | threshold                           |
-| 23  | `RESTORATION_REACTION`          | 25                    | presence                            |
-| 24  | `RESTORATION_LEGITIMACY`        | 40                    | weakness                            |
-| 25  | `RESTORATION_COERCION`          | 30                    | weakness                            |
-| 26  | `RESTORATION_STANCE`            | 10                    | threshold delta                     |
-| 27  | `AUTONOMY_METROPOLE_LEGITIMACY` | 40                    | gate                                |
-| 28  | `AUTONOMY_STANCE`               | −40                   | gate                                |
-| 29  | `AUTONOMY_ORG`                  | 60                    | gate                                |
-| 30  | `AUTONOMY_REDUCTION`            | 20                    | national-question intensity         |
-| 31  | `AUTONOMY_LEGITIMACY`           | 2                     | penalty softening                   |
-| 32  | `DEFEAT_LEGITIMACY`             | 8                     | shock                               |
-| 33  | `DEFEAT_COERCION`               | 5                     | shock                               |
-| 34  | `DEFEAT_DEBT`                   | 0.5                   | × annual revenue                    |
-| 35  | `CAPTURE_CHOICE_DEADLINE`       | 12                    | months                              |
-| 36  | `TRANSITION_RING`               | 240                   | records                             |
-| 37  | bulletins                       | §7.2                  | severity/deadline                   |
-| 38  | save                            | v8/engine 6, < 2 MB   |                                     |
-| 39  | performance                     | 9 s / 100 ms / 250 ms | keep 017 envelope                   |
-| 40  | calibration                     | logged bands          | no hard 2004 target                 |
+| #   | Constant                               | Candidate                         | Note                               |
+| --- | -------------------------------------- | --------------------------------- | ---------------------------------- |
+| 1   | `COALITION_SHARE`                      | 0.50                              | capture                            |
+| 2   | `COALITION_MARGIN`                     | 0.10                              | lead over incumbent coalition      |
+| 3   | `CAPTURE_FLOOR`                        | 25                                | challenger idea share              |
+| 4   | `CARRIER_PRESENCE`                     | 25                                | carrier definition                 |
+| 5   | `MIN_TRANSITION_TICK`                  | 12                                | burn-in; G3 asserts zero before it |
+| 6   | `CAPTURE_COOLDOWN`                     | 24                                | months                             |
+| 7   | `RUPTURE_COOLDOWN`                     | 120                               | months                             |
+| 8   | `CONSOLIDATION`                        | 24                                | months                             |
+| 9   | `CAPTURE_LEGITIMACY`                   | 3                                 | shock                              |
+| 10  | `RUPTURE_LEGITIMACY`                   | 10                                | shock                              |
+| 11  | `CONCESSION_LEGITIMACY`                | 40                                | threshold                          |
+| 12  | `CONCESSION_COALITION_FLOOR`           | 0.35                              |                                    |
+| 13  | `CONCESSION_IDEA_FLOOR`                | 25                                |                                    |
+| 14  | `REPRESSION_WINDOW`                    | 12                                | months                             |
+| 15  | `REPRESSION_CONCESSION_PENALTY`        | 10                                | threshold delta                    |
+| 16  | `CONCESSION_BONUS`                     | 5                                 | threshold delta                    |
+| 17  | `RUPTURE_COALITION_FLOOR`              | 0.40                              | collapse                           |
+| 18  | `RUPTURE_FLOOR`                        | 35                                | idea-share collapse                |
+| 19  | `RUPTURE_DEBT`                         | 2                                 | debt ratio                         |
+| 20  | `RUPTURE_LEGITIMACY`                   | 40                                | crisis                             |
+| 21  | `RUPTURE_COERCION`                     | 30                                | crisis                             |
+| 22  | `RUPTURE_CRISIS_LEGITIMACY`            | 35                                | contradiction crisis               |
+| 23  | `MILITARY_LEGITIMACY`                  | 35                                | destination                        |
+| 24  | `MILITARY_COERCION`                    | 60                                | destination                        |
+| 25  | `ONE_PARTY_COALITION`                  | 0.50                              | destination                        |
+| 26  | `ONE_PARTY_ORG`                        | 25                                | re-pinned from measured max 42.3   |
+| 27  | `THEOCRATIC_LEGITIMACY`                | 50                                | destination                        |
+| 28  | `ACCESS_DRIFT`                         | 18                                | months                             |
+| 29  | `RESTORATION_WINDOW`                   | 60                                | age 24–60                          |
+| 30  | `RESTORATION_ORG`                      | 25                                | re-pinned                          |
+| 31  | `RESTORATION_REACTION`                 | 25                                | presence                           |
+| 32  | `RESTORATION_RATIO`                    | 1.0                               | contest                            |
+| 33  | `RESTORATION_STANCE`                   | 0.10                              | multiplier                         |
+| 34  | `AUTONOMY_METROPOLE_LEGITIMACY`        | 40                                | gate                               |
+| 35  | `AUTONOMY_STANCE`                      | −40                               | gate                               |
+| 36  | `AUTONOMY_COALITION`                   | 0.60                              | gate                               |
+| 37  | `AUTONOMY_NQ_FACTOR`                   | 0.7                               | persistent                         |
+| 38  | `AUTONOMY_REVOKE_NQ`                   | 10                                | intensity                          |
+| 39  | `DEFEAT_LEGITIMACY`                    | 3                                 | additional; total −8               |
+| 40  | `DEFEAT_COERCION`                      | 5                                 | shock                              |
+| 41  | `DEFEAT_DEBT`                          | 0.5                               | × annual revenue                   |
+| 42  | `DEFEAT_CONTRADICTION`                 | 5                                 | additional; total +10              |
+| 43  | `CAPTURE_CHOICE_DEADLINE`              | 12                                | months                             |
+| 44  | `TRANSITION_RING`                      | 240                               | records                            |
+| 45  | `SUPPRESSION_BONUS` military/one_party | 0.30 / 0.25                       | candidate                          |
+| 46  | save                                   | v8/engine 6, < 2 MB               |                                    |
+| 47  | performance                            | 9 s / 100 ms / 250 ms; ≤2 ms/tick | keep 017 envelope                  |
+| 48  | calibration                            | logged bands, non-vacuity         | no hard 2004 target                |
 
 ## 10. Spike plan and acceptance bands
 
-The spike runs a scratch copy of the v8 model (or a worker-owned `src/engine/` branch) for 1804→2004 and pins the constants in §9.
+The spike runs a scratch copy of the v8 model (or a worker-owned `src/engine/` branch) for 1804→2004 and pins §9.
 
 **Measure:**
 
-1. 1804 seed: regime and doctrine counts (expected: 181 reactionary absolutist states, liberal constitutional minority, mercantile colonies, 6 theocratic, customary communal/de-facto).
-2. 2400-tick transitions: counts by cause (capture/concession/rupture/restoration), by decade, by doctrine; max per nation; reversals within 60 months.
-3. 2004 mix: regime counts, doctrine counts, reaction mean state share and adoption count, compared with 017's 323 adopted / 86.8 % mean.
-4. Counterrevolution: attempts and successes; player-stance sensitivity in a scripted fixture.
+1. 1804 seed: exact histogram from §2.3; zero transitions before tick 12; idea anchors exact.
+2. 2400-tick transitions: counts by cause and decade, coalition shares at capture, incumbent collapse at rupture, max per nation, reversals within 60 months.
+3. 2004 mix: regime counts, doctrine counts, reaction mean share and adoption count; non-reaction by idea (`ideaDominant !== 'reaction'`) and by doctrine; compare with the measured v7 baseline (315 adopted / 83.58 mean on the shipped engine; the 017 spike model's 323 / 86.8 is cited separately).
+4. Counterrevolution: attempts and successes, contest strengths, player-stance sensitivity in a fixture.
 5. Autonomy: grants and revocations; dependent nations only.
-6. Stability: 0 NaN, 0 invalid regimes/doctrines, 0 cooldown violations, 0 eligibility violations, 0 duplicate restoration attempts.
-7. Performance: 100-tick and 2400-tick wall clock, p95; save size @2004; migration byte-identity.
-8. Causal spot checks: three transitions (one capture, one concession, one rupture) with a printed chain: interests → idea share → gate → decision → outcome.
+6. Organisation distribution: confirm the re-pinned thresholds are reachable (measured max 42.3).
+7. Stability: 0 NaN, 0 invalid regimes/doctrines, 0 cooldown violations, 0 eligibility violations, 0 duplicate restoration attempts.
+8. Performance: 100-tick and 2400-tick wall clock, p95, transition detection time; save size @2004; migration byte-identity.
+9. Causal spot checks: one capture, one concession, one rupture, one restoration, each with a printed chain (interests → coalition share → gate → decision → outcome).
 
-**Soft acceptance bands (logged, not hard gates):**
+**Soft bands (logged, not hard gates):**
 
-- No nation exceeds `MAX_TRANSITIONS_PER_NATION` (candidate 6 per century) without a logged cause; if it does, the spec-attack revisits the margin/cooldown.
-- At least `MIN_NON_REACTION` sovereign states (candidate 10 %; 017 measured ~3 %) by 2004; if not, the concession path or doctrine weights are too strict.
-- Counterrevolution success rate `10–50 %` of attempts; outside this band is a tuning signal, not a failure.
-- Autonomy grants > 0 if nationalist captures occur; otherwise the gate is too strict and is re-pinned.
+- No nation exceeds `MAX_TRANSITIONS_PER_NATION` (candidate 6 per century) without a logged cause.
+- At least one non-reaction capture, one rupture, one restoration attempt and one autonomy grant; if zero, the spike report justifies it and the spec returns to attack.
+- Counterrevolution success rate 10–50 % of attempts; outside the band is a tuning signal.
+- 2004 non-reaction (idea) above the measured v7 baseline; the actual number is logged, not gated.
 - No date term in any gate; no transition at t=0; 1804 anchors exact.
 
-**Spike report:** `wiki/evidence/018-spike-REPORT.md` with the measured table, the pinned constants, and any spec amendments.
+**Spike report:** `wiki/evidence/018-spike-REPORT.md` with the measured table, pinned constants and any amendments.
 
 ## 11. Risks, residuals and out of scope
 
 **Risks:**
 
-1. **Ideology rename blast radius.** `ideologyFor(regime)` is called in diplomacy, relations, instruments and ideas; every call site must read stored `nation.ideology`. Mechanical but wide; the spec-attack must enumerate the call sites.
-2. **Save v8 migration.** Old ideology names, projections, and the lossy `nationalist`/`labour` → `constitutionalism` mapping; test bytes, not whole worlds.
-3. **Feedback oscillation.** Live bloc + doctrine weights + access drift can overshoot; the 4B margin is the brake; the spike measures reversals.
-4. **Counterrevolution and autonomy overlap 019.** Keep both thin; no foreign patrons, no territory, no kind change.
-5. **Scope.** This spec is larger than 017; the A/B split and the attack are mandatory.
-6. **1804 anchor preservation.** Doctrine deltas activate only after the first transition; if the spike shows this is incoherent, the spec must be amended before dispatch.
+1. **Coalition gate (open decision).** If the user keeps the 50 % idea gate, the model returns to a reactionary equilibrium; the spec must then say so explicitly in its residuals.
+2. **Ideology rename blast radius.** `ideologyFor(regime)` is called in diplomacy, relations, instruments and ideas; every call site must read stored `nation.ideology`; `IDEOLOGY_INDEX` and the relations `partsCache` must be updated and invalidated.
+3. **Save v8 migration.** `assertV7Invariants`, widened codec guards, the exhaustive reverse map, `migrateV7` totality, `migrateV6` alias seeding; compare bytes, not whole worlds.
+4. **Feedback oscillation.** Live bloc + doctrine weights + access drift can overshoot; the coalition margin and cooldowns are the brakes; the spike measures reversals.
+5. **Performance.** Baseline 8.47–8.55 s / 100 ticks against 9 s; transition detection must be skipped for ineligible nations and cached; an overshoot is STOP-and-REPORT.
+6. **Counterrevolution/autonomy overlap 019.** Keep both thin; no foreign patrons, no territory, no recognition, no kind change.
+7. **Scope.** This spec is larger than 017; the A/B split and the attack are mandatory.
 
-**Residuals carried forward:** 017's reactionary equilibrium is expected to move but not disappear; technology remains industrial-only in practice; national-question independence is 019; UI is still legacy.
+**Residuals carried forward:** technology remains industrial-only; independence and recognition are 019; UI is still legacy; the 017 reactionary equilibrium is expected to move but not disappear.
 
 **Out of scope / 019 flags:** player layer and UI; 8C-full side-switch; independence, sovereignty, `kind`, recognition as a subject, territory and dynamic ownership; imposed regimes and foreign patrons; trade/war mechanic changes; date scripting; terminal loss.
 
 ## 12. Dispatch and git protocol
 
-Git baseline: tag `spec-017-clean`, clean tree, local identity `World Atlas Engine <engine@localhost>`, no remote. One commit per worker/fix; tag `spec-018-clean` at phase close.
+Git baseline: tag `spec-017-clean`, clean tree, local identity `World Atlas Engine <engine@localhost>`, no remote. **A lands before B; never parallel.** One commit per worker/fix; tag `spec-018-clean` at phase close.
 
 **Part A — vocabulary, state, save v8 (no transition logic):**
 
-- `politics.js`: 9 regimes, 7 doctrines, seed mapping, new tables, helpers.
+- `politics.js`: 9 regimes, 7 doctrines, seed mapping, new tables, `IDEOLOGY_INDEX` doctrine keys, doctrine-keyed `ideologyBiasFor`.
 - `interests.js`: `targetAccessFor`, `DOCTRINE_ACCESS`, `AUTONOMY_ACCESS`, live-bloc helper.
-- `state.js`: v8/engine 6, seed ideology, defaults, invariants.
-- `save.js`: `encodeV8`/`decodeV8`/`migrateV7`, projections.
-- `diplomacy.js`, `relations.js`, `instruments.js`, `ideas.js` call sites read stored ideology.
-- Tests: `state`, `save-v8`, `save-v7/v6/v5`, `interests`, `diplomacy`, `instruments`.
+- `state.js`: v8/engine 6, seed ideology, defaults, v8 invariants; `assertV7Invariants` may live here or in `save.js`.
+- `save.js`: `encodeV8`/`decodeV8`/`migrateV7`, widened `encodeV5/V6/V7`, exhaustive reverse map, v7 profile.
+- `diplomacy.js`, `relations.js` (`IDEOLOGY_INDEX`, stored ideology), `instruments.js` (doctrine-keyed bias), `ideas.js` (7 doctrine rows + 5 legacy aliases, suppression/reaction rows).
+- `index.js` exports the Part A names.
+- Tests: `state`, `trade`, `save-v8`, `save-v7`, `save-v6`, `save-v5`, `save-v4`, `cabinet`, `tick`, `world` (codec paths), `interests`, `ideas`, `instruments`, `diplomacy`, `relations`.
 - Commit `spec-018(A): doctrine vocabulary and save v8`.
 
 **Part B — transitions, counterrevolution, autonomy, player event:**
 
-- `transitions.js`: detection, 6C, drift, restoration, autonomy, defeat shock, capture choice, records.
-- `tick.js`/`world.js`: live bloc, access drift, transition step.
-- `ideas.js`/`contradictions.js`: national-question payoff and labels.
+- `transitions.js`: coalition signals, detection, 6C, drift, restoration contest, autonomy, defeat shock, capture choice, records.
+- `tick.js`: live bloc, access drift, step-5 detection, deferred application, `options.playerStance` plumbing.
+- `world.js`: call the transition application after `worldStep`; no new world sub-step.
+- `ideas.js`/`contradictions.js`: national-question payoff, autonomy factor, labels.
+- `cabinet.js`: `checkRupture` skip guard, per-nation last repression/concession ticks.
 - `war.js`: defeat shock.
-- `bulletins.js`: new kinds.
+- `bulletins.js`: seven kinds and the world allowlist.
+- `relations.js`: `invalidateStructural` call on transition.
 - `index.js`, `package.json`.
-- Tests: `transitions`, `counterrevolution`, `autonomy`, `defeat`, `bulletins`, `dynamics`, `perf`.
+- Tests: `transitions`, `counterrevolution`, `autonomy`, `defeat`, `bulletins`, `dynamics`, `perf`, `anchors`, `world` (bulletin allowlist), `tick`, `cabinet`.
 - Commit `spec-018(B): regime transitions`.
 
-Before dispatch: write this spec and INDEX, run the spec-attack, run the spike, amend the constants to pinned values. A failing targeted check means **no commit**; the worker reports. Phase close once: `npm run test:engine` + `npm run verify` + `npm run qa:grid`, then docs/evidence, tag `spec-018-clean`, clean tree.
+Before dispatch: this spec + attack report committed; the open decision resolved; the spike run and constants pinned. A failing targeted check means **no commit**; the worker reports. Phase close once: `npm run test:engine` + `npm run verify` + `npm run qa:grid`, then docs/evidence, tag `spec-018-clean`, clean tree.
