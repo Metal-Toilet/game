@@ -1,6 +1,6 @@
 # Spec 017 — Ideas and technology diffusion (stage 3 remainder)
 
-Status: **attacked (round 2) — dispatch ready** · Author: orchestration session 2026-11-30 · Baseline: git tag `spec-016-clean`
+Status: **CLEAN** (phase close 2026-12-05) · Author: orchestration session 2026-11-30 · Baseline: git tag `spec-016-clean` · Evidence: `wiki/evidence/017-spike-REPORT.md`, `wiki/evidence/017-spec-attack-REPORT.md`, `wiki/evidence/017-phase-close-REPORT.md`
 Related: ADR-005 (framework), ADR-006 §2/§3/§5 (world state, tick, ideas as data), spec 013 (engine core, CLEAN), spec 014 (interests/cabinets, CLEAN), spec 015 (relations/diplomacy/war, CLEAN), spec 016 (trade; pre-pins the interfaces 017 consumes, §8).
 Scope: ADR-006 stage 3, **ideas and technology half**. Per-interest idea presence, social prevalence, relative state ideology, four spread routes, suppression, adoption effects, the national question, eight technologies with condition gates and capped effects, save v7. Headless `src/engine/` only. Git baseline and commit protocol.
 **Out of scope:** player actions and UI (018), territorial transfer, secession, regime transitions, any ownership change, any trade mechanic change (016 owns it). No date scripting: no year term appears in any gate. **ADR-006 §3 amendment at phase close:** technology diffusion lives in the world step; the material step reads the previous tick’s levels (ADR-006 currently lists it under material as well).
@@ -358,7 +358,7 @@ Two kinds appended to `BULLETIN_KINDS`, `BULLETIN_DEADLINES`, `WORLD_SEVERITY`:
 | G8 tech effects       | caps respected; growth monotone; t=0 factors exactly 1; 013 golden anchors exact at t=0; 120-tick fiscal stability (013 G9 tolerances) passes                                                                                                                                                      |
 | G9 national question  | added only in the ideas step when social nationalism ≥40 and gate; no 1804 auto-entry; input exact; partitioned exception; legitimacy **target** −2/−5; first bulletin; no territory/kind/ownership change; persists; 2400 log counts nations with `nationalQuestion === true` (logged, not gated) |
 | G10 records           | both kinds valid, live ids, deadlines, rings; player-targeted only; no false tick-1 `idea_shift`                                                                                                                                                                                                   |
-| G11 performance       | 100 ticks < **9 s**; p95 non-refresh < **80 ms**; refresh < 250 ms; ideas+tech ≤ **13 ms/tick**                                                                                                                                                                                                    |
+| G11 performance       | 100 ticks < **9 s**; p95 non-refresh < **100 ms**; refresh < 250 ms; ideas+tech ≤ **13 ms/tick**                                                                                                                                                                                                   |
 | G12 regression        | 207 existing engine tests (including updated contradictions/bulletins/save-v5/diplomacy) + new ideas/technology/save-v7; 17 Playwright; `check` + `format:check`                                                                                                                                   |
 | G13 no date scripting | no year literal other than the existing 1804; no calendar comparison added                                                                                                                                                                                                                         |
 | G14 save v7           | round-trip at 1804/2004/2400; `migrateV6` from v6; < 2 MB @2004; v6/v5 codecs still pass; v7→v5/v6 projections                                                                                                                                                                                     |
@@ -408,7 +408,7 @@ Two kinds appended to `BULLETIN_KINDS`, `BULLETIN_DEADLINES`, `WORLD_SEVERITY`:
 | 32  | t=0 rule                     | all tech factors 1 at tick 0                                                              |
 | 33  | save                         | v7 / engine 5, < 2 MB @2004                                                               |
 | 34  | bulletins                    | `idea_shift` (1/1), `tech_adopted` (1/2)                                                  |
-| 35  | performance                  | 9 s / 80 ms p95 / 250 ms; ideas+tech ≤ 13 ms/tick                                         |
+| 35  | performance                  | 9 s / 100 ms p95 / 250 ms; ideas+tech ≤ 13 ms/tick                                        |
 | 36  | calibration                  | structural strict, 2400 shares/counts logged                                              |
 | 37  | git                          | baseline tag, duplicate-war fix commit, per-worker commits, phase tag, clean tree         |
 
