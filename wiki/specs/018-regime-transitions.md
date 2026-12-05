@@ -1,6 +1,6 @@
 # Spec 018 — Regime transitions (stage 3.5: the state becomes an outcome)
 
-Status: **attacked → amended → spike FAIL (calibration decision pending)** · Author: orchestration session 2026-12-05 · Baseline: git tag `spec-017-clean` · Evidence: `wiki/evidence/018-spec-attack-REPORT.md`, `wiki/evidence/018-spike-REPORT.md`
+Status: **attacked → amended → calibrated spike pending** · Author: orchestration session 2026-12-05 · Baseline: git tag `spec-017-clean` · Evidence: `wiki/evidence/018-spec-attack-REPORT.md`, `wiki/evidence/018-spike-REPORT.md`
 Related: ADR-005 (framework), ADR-006 §1–§4/§8 (state, tick, cabinet, observability), spec 013 (engine core), spec 014 (interests/cabinets), spec 015 (relations/war), spec 016 (trade), spec 017 (ideas/technology, save v7).
 Scope: ADR-006 stage 3.5, **regime transitions**. Decouple regime (institutions) from ideology (doctrine); nine regimes and seven doctrines; emergent capture, concession and rupture; live ruling bloc; access/legal convergence; thin counterrevolution; gated autonomy; defeat as an accelerant; player capture stance; save v8. Headless `src/engine/` only. Git baseline and commit protocol.
 **Out of scope:** the player layer and UI (019); the full 8C side-switch (019); sovereignty, independence, `kind` change, territory, ownership, secession (019+); foreign-imposed regimes and foreign patrons (019+); international recognition changes (019); any trade mechanic change (016 owns it); any new war mechanic (015 owns it); date scripting. **019 flags carried forward:** player layer, 8C-full restoration side-switch, independence and recognition, imposed regimes, dynamic ownership. No terminal loss: capture transforms the situation; the session continues.
@@ -23,6 +23,7 @@ All values marked `candidate` are pinned by the §10 spike before dispatch. The 
 | 10  | National question   | **9B:** boolean autonomy, granted only as a gated concession; persistent national-question effect; **international recognition stays in 019.**                                                                                                                                                          |
 | 11  | War defeat          | **10B:** defeat shocks legitimacy/coercion/debt and contradictions and counts toward the crisis half; no imposed regime.                                                                                                                                                                                |
 | 12  | Observability       | **11A:** bounded global `transitions` ring, per-nation `lastTransition`, cause and decisive condition; save v8 with `migrateV7`; outcome mixes logged as bands, not hard-gated.                                                                                                                         |
+| 13  | Idea calibration    | **Part C:** reaction weight 1.5 → 1.2 (theocratic/customary 1.25); replace the reaction-only suppression exemption with an **incumbent-only** exemption; optional +10 post-capture conversion. The spike re-pins the 1804 idea anchor.                                                                  |
 
 **Numbering correction:** specs 015–017 reserved "018" for player actions/UI. This spec takes 018 for regime transitions; the player layer becomes **019**, and the correction is recorded in `wiki/specs/INDEX.md` and the handoff at dispatch.
 
@@ -73,6 +74,18 @@ All values marked `candidate` are pinned by the §10 spike before dispatch. The 
 `DOCTRINES` (canonical order): `reactionary, liberal, nationalist, labour, mercantile, theocratic, customary`.
 
 Idea→doctrine: `liberalism → liberal`, `nationalism → nationalist`, `labour_organisation → labour`, `reaction → reactionary`.
+
+`DOCTRINE_INCUMBENT_IDEA` (the idea a doctrine favours; used for the suppression exemption):
+
+| doctrine    | incumbent idea        |
+| ----------- | --------------------- |
+| reactionary | `reaction`            |
+| liberal     | `liberalism`          |
+| nationalist | `nationalism`         |
+| labour      | `labour_organisation` |
+| mercantile  | `liberalism`          |
+| theocratic  | `reaction`            |
+| customary   | `reaction`            |
 
 `DOCTRINE_AFFINITY(interest, doctrine)` is 0–1. For the four idea-doctrines it is a **blend of material base and current conviction**:
 
@@ -140,13 +153,15 @@ Columns: `nationalism, liberalism, labour_organisation, reaction`. Rows 1–5 ar
 
 | doctrine    | nationalism | liberalism | labour | reaction |
 | ----------- | ----------- | ---------- | ------ | -------- |
-| reactionary | 1.0         | 0.5        | 0.5    | 1.5      |
+| reactionary | 1.0         | 0.5        | 0.5    | **1.2**  |
 | liberal     | 1.0         | 1.5        | 1.0    | 0.5      |
 | mercantile  | 1.0         | 1.5        | 0.5    | 1.0      |
-| theocratic  | 0.75        | 0.5        | 0.5    | 1.5      |
-| customary   | 1.0         | 0.5        | 0.5    | 1.5      |
+| theocratic  | 0.75        | 0.5        | 0.5    | **1.25** |
+| customary   | 1.0         | 0.5        | 0.5    | **1.25** |
 | nationalist | 1.5         | 0.5        | 0.5    | 1.0      |
 | labour      | 0.5         | 0.75       | 1.5    | 0.25     |
+
+The three bold reaction values are the **Part C calibration** (pre-calibration 1.5 / 1.5 / 1.5). All other rows are unchanged. The spike re-pins the 1804 idea anchor after this change.
 
 **Legacy aliases (v7 migration only):** `absolutism` (copy of reactionary), `constitutionalism` (liberal), `mercantilism` (mercantile), `theocratic`, `customary`. The v8 invariant accepts only the seven doctrines; `migrateV6` seeds through the aliases, and `migrateV7` maps the stored name.
 
@@ -208,6 +223,16 @@ Sparse; applied while `autonomy` is true, on top of regime and doctrine. Legal u
 
 `IDEOLOGY_INDEX` preserves the five legacy indexes so the 015 stance anchors hold: `reactionary 0`, `theocratic 1`, `customary 2`, `mercantile 3`, `liberal 4`. `nationalist 3` and `labour 4` are the least disruptive mapping (same scale, no `/3` change); the spike may refine them. The function reads stored `nation.ideology`.
 
+### 2.10 Idea-axis calibration (Part C, candidate)
+
+The spike measured a reactionary idea equilibrium (321/332, mean 86.60) even when the doctrine axis moved. Three bounded levers:
+
+1. **Reaction weight:** `IDEOLOGY_WEIGHT` reaction 1.5 → **1.2** for `reactionary`; 1.5 → **1.25** for `theocratic`/`customary`. All other rows unchanged.
+2. **Incumbent-only suppression exemption:** replace the hard-coded reaction exemption with `suppression(idea) = 0` for the incumbent doctrine's idea (`DOCTRINE_INCUMBENT_IDEA`) and the normal formula for every other idea; `hide` is 1 for the incumbent and `1 − SUPPRESSION_HIDE × suppression` for the others. A liberal or labour state can therefore suppress reaction; a reactionary state suppresses liberalism/labour, as before. `REACTION_SUPPRESSION_SCALE = 1.0` (no special reaction factor).
+3. **Optional post-capture conversion:** on a capture/concession/rupture, for each ruling-bloc interest, `presence(new idea) = clamp(max(presence, 10) + CAPTURE_CONVERSION, 0, 100)` with candidate 10. This models the state's ideological apparatus. The spike tests with and without; if levers 1–2 suffice, the boost is dropped.
+
+The 1804 idea anchor will move; the spike re-pins it and Part A updates the `ideas`/`dynamics` tests. The old reaction-only exemption is removed; the incumbent idea is the only one exempt under its own regime.
+
 ## 3. Transition model
 
 ### 3.1 Signals
@@ -254,8 +279,8 @@ Eligibility: `nation.kind === 'sovereign'` (candidate; spike may widen to `de-fa
 Fire when **all** hold:
 
 1. `lastTransition` cause `capture` or `concession`; `tick - lastTransition.tick >= CONSOLIDATION` (24).
-2. Incumbent collapse: `doctrineScore(nation.ideology) < RUPTURE_SCORE` (0.40).
-3. `challengerScore - doctrineScore(nation.ideology) >= DOCTRINE_MARGIN` (0.10).
+2. Incumbent collapse: `doctrineScore(nation.ideology) < RUPTURE_SCORE` (0.50).
+3. `challengerScore >= RUPTURE_CHALLENGER` (0.35) and `challengerScore >= doctrineScore(nation.ideology)`; no fixed second lead, because the challenger lead is structurally absent after a capture.
 4. Crisis: `(debtRatio > RUPTURE_DEBT (2) AND legitimacy < RUPTURE_LEGITIMACY (40))` **or** `(coercion < RUPTURE_COERCION (30) AND legitimacy < RUPTURE_LEGITIMACY)` **or** `(a contradiction is antagonistic AND legitimacy < RUPTURE_CRISIS_LEGITIMACY (35))`.
 5. `world.clock.tick >= transitionCooldown`.
 
@@ -315,7 +340,7 @@ In `war.js`, after `applyPeaceTerms` and before the war is removed, for each nat
 - Window: `age = tick - transitionTick`; `CONSOLIDATION <= age <= RESTORATION_WINDOW` (candidate 60). Restoration is exempt from `transitionCooldown`.
 - Gate: `doctrineScore(from.ideology) >= RESTORATION_SCORE` (candidate 0.35); the displaced bloc is filtered to interests that still exist.
 - Deterministic contest: `oldStrength = doctrineScore(from.ideology) × (1 + avgOrganisation(displaced)/100)`; `newStrength = doctrineScore(nation.ideology) × (1 + avgOrganisation(current bloc)/100)`. Player stance multiplies `oldStrength` by `1 + RESTORATION_STANCE` (resist) or `1 - RESTORATION_STANCE` (accept), candidate 0.10.
-- If `oldStrength > newStrength × RESTORATION_RATIO` (candidate 1.0), restore; otherwise the attempt fails.
+- If `oldStrength > newStrength × RESTORATION_RATIO` (candidate **0.8**; the spike measured 53/185 successes at 0.8 versus 0/185 at 1.0), restore; otherwise the attempt fails.
 - Outcome on success: if `from.regime` is in `FEASIBLE_REGIMES[from.ideology]`, restore it; else `military` with `from.ideology` if feasible; else restore the doctrine only.
 - Effect: `restorationAttempted = true`; on success set the restored order, `transitionCooldown = tick + RUPTURE_COOLDOWN`, legitimacy `- RUPTURE_LEGITIMACY`, access targets update, `regime_restoration` bulletin; on failure only the flag and a record.
 - One attempt per transition. A later transition replaces `lastTransition` and starts a new cycle. Concession is counter-revolutionable on the same terms.
@@ -324,8 +349,8 @@ In `war.js`, after `applyPeaceTerms` and before the war is removed, for each nat
 ## 5. Autonomy and the national question
 
 - Autonomy is a **boolean** on a dependent nation (`kind` in `EXTRACTION_KINDS`). `kind` and `clientOf` stay unchanged. **International recognition is not changed in 018**; the flag is the status, and 019 owns recognition/independence.
-- Grant gate, on a **nationalist capture** with `autonomy === false`:
-  1. The capture fired.
+- Grant gate, on a **nationalist capture or concession** with `autonomy === false`:
+  1. The capture or concession fired.
   2. Metropole weakness: suzerain (`clientOf ?? domainOf(world, id)`, with self/missing/partitioned → false) is at war, or its `legitimacy < AUTONOMY_METROPOLE_LEGITIMACY` (40), or the relation stance `<= AUTONOMY_STANCE` (−40); **or** `doctrineScore(nationalist) >= AUTONOMY_SCORE` (0.40).
 - Effect: `autonomy = true`; access target includes `AUTONOMY_ACCESS`; the national-question input is multiplied by `AUTONOMY_NQ_FACTOR` (0.7) persistently, and the legitimacy penalty uses the same factor; `autonomy_granted` bulletin.
 - A **reactionary capture** sets `autonomy = false`, restores the input, adds `AUTONOMY_REVOKE_NQ` (10) to the national-question intensity, and emits `autonomy_revoked`.
@@ -396,24 +421,24 @@ NationState += doctrineLead: null | { doctrine, months }
 
 ## 8. Tests and gates
 
-| Gate                 | Measure                                                                                                                                                                                                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| G1 schema            | v8/engine 6; 333 entities / 332 populated; 9 regimes; 7 doctrines; `autonomy` boolean; `captureChoice`/`playerSide`/`lastTransition`/`transitionCooldown`/`doctrineLead`/last-tick fields valid; 013–017 invariants retained; `assertV7Invariants` still passes v7 fixtures |
-| G2 determinism       | identical `worldHash` at 1/12/120 ticks; save→load→tick identical; `migrateV7` deterministic and byte-identical                                                                                                                                                             |
-| G3 1804 anchor       | exact seed regime/doctrine histogram (§2.3); stored access/legal identical to 017; idea anchors reaction adopted 314 / dominant 319, liberal 9 / 13; **zero transitions before tick 12**; no transition at t=0                                                              |
-| G4 capture           | doctrine-score fixture: floor 0.35, margin 0.10, hold 6; the challenger doctrine changes, the regime stays; cooldown set; record valid; no capture before tick 12                                                                                                           |
-| G5 concession        | antagonistic contradiction + scalar legitimacy threshold; last-repression penalty and last-concession bonus exact at the 12-month boundary; score floor 0.30 and margin 0.05; record valid                                                                                  |
-| G6 rupture           | incumbent score collapse + 24-month consolidation + crisis; one fixture per doctrine proving the destination is always in `FEASIBLE_REGIMES`; `military`/`one_party` reachable; dependent ineligible; organisation recomputed; cooldown set                                 |
-| G7 counterrevolution | weak capture + strong old bloc: doctrine-score contest restores; strong capture: contest fails; `resist` shifts the contest, `accept` shifts it back; one attempt per transition; window `[24, 60]`; post-capture stance changes (cache invalidated)                        |
-| G8 autonomy          | nationalist capture in a dependent + metropole weakness or doctrine score 0.40; flag true; `AUTONOMY_ACCESS` applied; persistent NQ factor; reactionary capture revokes; `recognition`/`kind`/`clientOf` unchanged                                                          |
-| G9 defeat            | scripted lost war: total legitimacy −8, coercion −5, debt +0.5×annual (clamped), contradictions +10 total; counts toward the crisis half; no imposed regime; `debt <= 3 × annualRevenueOf` immediately after                                                                |
-| G10 player capture   | event on player capture; `options.playerStance` accept/resist; late input ignored; deadline default accept; `playerSide` reset; 8C-full absent                                                                                                                              |
-| G11 live bloc        | top-3 changes with access/power; idea shares reflect the current bloc; t=0/tick-1 bloc matches seed                                                                                                                                                                         |
-| G12 records          | transitions ring valid, capped, sorted, live ids, causes and decisive values valid; `transitionSeq` monotonic; per-nation `lastTransition` valid; abolished-interest ids filtered                                                                                           |
-| G13 save v8          | round-trip at 1804/2004/2400; `migrateV7` from v7 and v6; < 2 MB @2004; v7/v6/v5 codecs still pass; exhaustive v8→v7 projection; `assertV7Invariants`                                                                                                                       |
-| G14 performance      | 100 ticks < **9 s**; p95 non-refresh < 100 ms; refresh < 250 ms; transition detection ≤ **2 ms/tick**; the spike reports the margin; an overshoot is STOP-and-REPORT for user approval                                                                                      |
-| G15 regression       | all existing engine tests updated (ideology names, v8, 9 regimes, bulletin count); 17 Playwright; `check` + `format:check`; 015 stance anchors re-asserted; 0 NaN; 0 debt violations                                                                                        |
-| G16 no dates + git   | no year literal other than 1804; no calendar comparison; baseline tag `spec-017-clean`; A then B commits; `spec-018-clean`; clean tree                                                                                                                                      |
+| Gate                 | Measure                                                                                                                                                                                                                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1 schema            | v8/engine 6; 333 entities / 332 populated; 9 regimes; 7 doctrines; `autonomy` boolean; `captureChoice`/`playerSide`/`lastTransition`/`transitionCooldown`/`doctrineLead`/last-tick fields valid; 013–017 invariants retained; `assertV7Invariants` still passes v7 fixtures                                         |
+| G2 determinism       | identical `worldHash` at 1/12/120 ticks; save→load→tick identical; `migrateV7` deterministic and byte-identical                                                                                                                                                                                                     |
+| G3 1804 anchor       | exact seed regime/doctrine histogram (§2.3); stored access/legal identical to 017; **pre-calibration** idea anchors reaction adopted 314 / dominant 319, liberal 9 / 13; **post-calibration anchor re-pinned by the spike** (Part C changes the weights); **zero transitions before tick 12**; no transition at t=0 |
+| G4 capture           | doctrine-score fixture: floor 0.35, margin 0.10, hold 6; the challenger doctrine changes, the regime stays; cooldown set; record valid; no capture before tick 12                                                                                                                                                   |
+| G5 concession        | antagonistic contradiction + scalar legitimacy threshold; last-repression penalty and last-concession bonus exact at the 12-month boundary; score floor 0.30 and margin 0.05; record valid                                                                                                                          |
+| G6 rupture           | incumbent score < 0.50 + consolidation + crisis; `challengerScore >= 0.35` and `>= incumbentScore`; one fixture per doctrine proving the destination is always in `FEASIBLE_REGIMES`; `military`/`one_party` reachable; dependent ineligible; organisation recomputed; cooldown set                                 |
+| G7 counterrevolution | weak capture + strong old bloc: doctrine-score contest restores; strong capture: contest fails; `RESTORATION_RATIO=0.8`; `resist` shifts the contest, `accept` shifts it back; one attempt per transition; window `[24, 60]`; post-capture stance changes (cache invalidated)                                       |
+| G8 autonomy          | nationalist capture **or concession** in a dependent + metropole weakness or doctrine score 0.40; flag true; `AUTONOMY_ACCESS` applied; persistent NQ factor; reactionary capture revokes; `recognition`/`kind`/`clientOf` unchanged                                                                                |
+| G9 defeat            | scripted lost war: total legitimacy −8, coercion −5, debt +0.5×annual (clamped), contradictions +10 total; counts toward the crisis half; no imposed regime; `debt <= 3 × annualRevenueOf` immediately after                                                                                                        |
+| G10 player capture   | event on player capture; `options.playerStance` accept/resist; late input ignored; deadline default accept; `playerSide` reset; 8C-full absent                                                                                                                                                                      |
+| G11 live bloc        | top-3 changes with access/power; idea shares reflect the current bloc; t=0/tick-1 bloc matches seed                                                                                                                                                                                                                 |
+| G12 records          | transitions ring valid, capped, sorted, live ids, causes and decisive values valid; `transitionSeq` monotonic; per-nation `lastTransition` valid; abolished-interest ids filtered                                                                                                                                   |
+| G13 save v8          | round-trip at 1804/2004/2400; `migrateV7` from v7 and v6; < 2 MB @2004; v7/v6/v5 codecs still pass; exhaustive v8→v7 projection; `assertV7Invariants`                                                                                                                                                               |
+| G14 performance      | 100 ticks < **9 s**; p95 non-refresh < 100 ms; refresh < 250 ms; transition detection ≤ **2 ms/tick**; the spike reports the margin; an overshoot is STOP-and-REPORT for user approval                                                                                                                              |
+| G15 regression       | all existing engine tests updated (ideology names, v8, 9 regimes, bulletin count); 17 Playwright; `check` + `format:check`; 015 stance anchors re-asserted; 0 NaN; 0 debt violations                                                                                                                                |
+| G16 no dates + git   | no year literal other than 1804; no calendar comparison; baseline tag `spec-017-clean`; A then B commits; `spec-018-clean`; clean tree                                                                                                                                                                              |
 
 **Logged, not gated (2400 ticks):** transition counts by cause and decade; 2004 regime/doctrine mix; reaction mean share and adoption count; **non-reaction defined as `ideaDominant !== 'reaction'` and also reported by doctrine**; counterrevolution attempts/successes; autonomy grants/revocations; max transitions per nation; reversals within 60 months; 0 NaN; `assertInvariants` every 120 ticks; perf and save size.
 
@@ -440,7 +465,7 @@ All rows are **candidate** until the §10 spike report replaces them with measur
 | 13  | `REPRESSION_WINDOW`                    | 12                                | months                             |
 | 14  | `REPRESSION_CONCESSION_PENALTY`        | 10                                | threshold delta                    |
 | 15  | `CONCESSION_BONUS`                     | 5                                 | threshold delta                    |
-| 16  | `RUPTURE_SCORE`                        | 0.40                              | incumbent collapse                 |
+| 16  | `RUPTURE_SCORE`                        | 0.50                              | incumbent collapse; tuned          |
 | 17  | `RUPTURE_DEBT`                         | 2                                 | debt ratio                         |
 | 18  | `RUPTURE_LEGITIMACY`                   | 40                                | crisis                             |
 | 19  | `RUPTURE_COERCION`                     | 30                                | crisis                             |
@@ -453,7 +478,7 @@ All rows are **candidate** until the §10 spike report replaces them with measur
 | 26  | `ACCESS_DRIFT`                         | 18                                | months                             |
 | 27  | `RESTORATION_WINDOW`                   | 60                                | age 24–60                          |
 | 28  | `RESTORATION_SCORE`                    | 0.35                              | contest gate                       |
-| 29  | `RESTORATION_RATIO`                    | 1.0                               | contest                            |
+| 29  | `RESTORATION_RATIO`                    | 0.8                               | contest; tuned                     |
 | 30  | `RESTORATION_STANCE`                   | 0.10                              | multiplier                         |
 | 31  | `AUTONOMY_METROPOLE_LEGITIMACY`        | 40                                | gate                               |
 | 32  | `AUTONOMY_STANCE`                      | −40                               | gate                               |
@@ -472,6 +497,10 @@ All rows are **candidate** until the §10 spike report replaces them with measur
 | 45  | save                                   | v8/engine 6, < 2 MB               |                                    |
 | 46  | performance                            | 9 s / 100 ms / 250 ms; ≤2 ms/tick | keep 017 envelope                  |
 | 47  | calibration                            | logged bands, non-vacuity         | no hard 2004 target                |
+| 48  | `RUPTURE_CHALLENGER`                   | 0.35                              | rupture                            |
+| 49  | `CAPTURE_CONVERSION`                   | 10                                | optional post-capture boost        |
+| 50  | `IDEOLOGY_WEIGHT` reaction             | 1.2 / 1.25                        | Part C                             |
+| 51  | suppression exemption                  | incumbent-only                    | Part C                             |
 
 ## 10. Spike plan and acceptance bands
 
@@ -488,6 +517,7 @@ The spike runs a scratch copy of the v8 model (or a worker-owned `src/engine/` b
 7. Stability: 0 NaN, 0 invalid regimes/doctrines, 0 cooldown violations, 0 eligibility violations, 0 duplicate restoration attempts.
 8. Performance: 100-tick and 2400-tick wall clock, p95, transition detection time; save size @2004; migration byte-identity.
 9. Causal spot checks: one capture, one concession, one rupture, one restoration, each with a printed chain (interests → doctrine score → gate → decision → outcome).
+10. Part C calibration: measure the 1804 idea anchor under the new weights and incumbent-only suppression; report the 2004 idea mean, non-reaction by idea, reaction adoption, and the reaction-conversion count; test the optional post-capture boost on/off.
 
 **Soft bands (logged, not hard gates):**
 
@@ -499,13 +529,15 @@ The spike runs a scratch copy of the v8 model (or a worker-owned `src/engine/` b
 
 **Spike report:** `wiki/evidence/018-spike-REPORT.md` with the measured table, pinned constants and any amendments.
 
-**Spike result (2026-12-05): FAIL.** The material-project score produces **52 durable non-reaction doctrine governments** (280 reactionary, 40 mercantile, 11 liberal, 1 customary at 2004), but the idea axis is still reaction-dominant (**321/332**, mean **86.60** vs the v7 baseline 83.58) and there are **0 ruptures, 0 restorations, 0 autonomy grants**. Diagnostics: the rupture challenger lead never reaches 0.10 (`leadOK=0`); `RESTORATION_RATIO=1.0` fails 185/185 attempts (0.8 yields 53/185); autonomy is blocked by the absence of nationalist captures, not the 0.40 gate. The next lever for the idea axis is the doctrine weight table (reaction 1.5) and the number of reactionary conversions, not another base-table tune.
+**Spike result (2026-12-05): pre-calibration FAIL.** The material-project score produces **52 durable non-reaction doctrine governments** (280 reactionary, 40 mercantile, 11 liberal, 1 customary at 2004), but the idea axis is still reaction-dominant (**321/332**, mean **86.60** vs the v7 baseline 83.58) and there are **0 ruptures, 0 restorations, 0 autonomy grants**. Diagnostics: the rupture challenger lead never reaches 0.10 (`leadOK=0`); `RESTORATION_RATIO=1.0` fails 185/185 attempts (0.8 yields 53/185); autonomy is blocked by the absence of nationalist captures, not the 0.40 gate. The next lever for the idea axis is the doctrine weight table (reaction 1.5) and the number of reactionary conversions, not another base-table tune.
+
+**Part C calibration (pending):** reaction weight 1.2/1.25, incumbent-only suppression, optional +10 post-capture conversion; mechanical fixes rupture 0.50 / 0.35, restoration 0.8, autonomy on concession. The calibrated spike must re-pin the 1804 anchor and show the 2004 idea mean moving below the pre-calibration 86.60; if it does not, the root cause needs a dedicated 017 calibration spec.
 
 ## 11. Risks, residuals and out of scope
 
 **Risks:**
 
-1. **Material-project score.** The base affinities may over-empower a coalition (too many captures) or remain too weak (still frozen); the spike measures both. If the base model still cannot move the world, the root cause is 017's idea model and the spec returns to attack with a calibration option.
+1. **Material-project score + Part C calibration.** The base affinities may over-empower a coalition (too many captures) or remain too weak (still frozen); the spike measures both. Part C (reaction weight 1.2/1.25, incumbent-only suppression, optional +10 conversion) tests whether the idea axis can move; if it cannot, the root cause needs a dedicated 017 calibration spec.
 2. **Ideology rename blast radius.** `ideologyFor(regime)` is called in diplomacy, relations, instruments and ideas; every call site must read stored `nation.ideology`; `IDEOLOGY_INDEX` and the relations `partsCache` must be updated and invalidated.
 3. **Save v8 migration.** `assertV7Invariants`, widened codec guards, the exhaustive reverse map, `migrateV7` totality, `migrateV6` alias seeding; compare bytes, not whole worlds.
 4. **Feedback oscillation.** Live bloc + doctrine weights + access drift can overshoot; the doctrine margin, hold period and cooldowns are the brakes; the spike measures reversals.
@@ -521,16 +553,17 @@ The spike runs a scratch copy of the v8 model (or a worker-owned `src/engine/` b
 
 Git baseline: tag `spec-017-clean`, clean tree, local identity `World Atlas Engine <engine@localhost>`, no remote. **A lands before B; never parallel.** One commit per worker/fix; tag `spec-018-clean` at phase close.
 
-**Part A — vocabulary, state, save v8 (no transition logic):**
+**Part A — vocabulary, state, save v8, idea calibration (no transition logic):**
 
 - `politics.js`: 9 regimes, 7 doctrines, seed mapping, new tables, `IDEOLOGY_INDEX` doctrine keys, doctrine-keyed `ideologyBiasFor`.
 - `interests.js`: `targetAccessFor`, `DOCTRINE_ACCESS`, `AUTONOMY_ACCESS`, live-bloc helper.
 - `state.js`: v8/engine 6, seed ideology, defaults, v8 invariants; `assertV7Invariants` may live here or in `save.js`.
 - `save.js`: `encodeV8`/`decodeV8`/`migrateV7`, widened `encodeV5/V6/V7`, exhaustive reverse map, v7 profile.
-- `diplomacy.js`, `relations.js` (`IDEOLOGY_INDEX`, stored ideology), `instruments.js` (doctrine-keyed bias), `ideas.js` (7 doctrine rows + 5 legacy aliases, suppression/reaction rows).
+- `diplomacy.js`, `relations.js` (`IDEOLOGY_INDEX`, stored ideology), `instruments.js` (doctrine-keyed bias).
+- `ideas.js`: 7 doctrine rows + 5 legacy aliases, suppression/reaction rows, **Part C calibration** (reaction weight 1.2/1.25, incumbent-only suppression, optional `CAPTURE_CONVERSION`).
 - `index.js` exports the Part A names.
-- Tests: `state`, `trade`, `save-v8`, `save-v7`, `save-v6`, `save-v5`, `save-v4`, `cabinet`, `tick`, `world` (codec paths), `interests`, `ideas`, `instruments`, `diplomacy`, `relations`.
-- Commit `spec-018(A): doctrine vocabulary and save v8`.
+- Tests: `state`, `trade`, `save-v8`, `save-v7`, `save-v6`, `save-v5`, `save-v4`, `cabinet`, `tick`, `world` (codec paths), `interests`, `ideas` (re-pinned weights/suppression), `dynamics` (re-pinned anchor), `instruments`, `diplomacy`, `relations`.
+- Commit `spec-018(A): doctrine vocabulary, save v8 and idea calibration`.
 
 **Part B — transitions, counterrevolution, autonomy, player event:**
 
