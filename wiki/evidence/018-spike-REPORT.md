@@ -337,3 +337,195 @@ The tuned base does what it was designed to do in the capital-core: it lowers th
 - **Next levers, in order:** (1) rupture-specific challenger condition (0.10 → ~0.03 or `challengerScore >= 0.35`), because `leadOK=0` is the actual rupture blocker; (2) `RESTORATION_RATIO` 1.0 → 0.8, which yields 53/185 = 28.6% restoration success; (3) the **doctrine weight table** (or the number of reactionary conversions) is the next lever for the idea equilibrium itself — no base-table tweak will move 321/332 while 281 states carry reaction weight 1.5.
 
 **SPIKE: FAIL** — the tuned base is the best doctrine mix so far, but the idea equilibrium still dominates (321/332, mean 86.60 vs 83.58), and there are still zero ruptures and zero restorations. The rupture and restoration gaps have precise mechanical fixes, but the idea axis needs a doctrine-weight or conversion-count change, not another base-table tune.
+
+---
+
+## Part D — Part C calibration: weights + incumbent-only suppression + conversion (decisive spike)
+
+**Supersedes the Part C verdict.** Two 2400-tick runs on the v7 substrate, same memory protocol, no repo edits. Scratch copies of `ideas`, `instruments`, `cabinet`, `world` and `tick` were made so the calibrated suppression/weights propagate through the whole tick (`ideas-patched.mjs`, `instruments-patched.mjs`, `cabinet-patched.mjs`, `world-patched.mjs`, `tick-custom.mjs`). The tuned material base and the gate constants are unchanged; the mechanical fixes are applied in both runs.
+
+**Calibration applied**
+
+- `IDEOLOGY_WEIGHT`: reactionary reaction **1.2**; theocratic and customary reaction **1.25**; all other rows unchanged.
+- **Incumbent-only suppression exemption:** `suppression(idea)=0` for the incumbent doctrine's idea (`DOCTRINE_INCUMBENT_IDEA`: reactionary→reaction, liberal→liberalism, nationalist→nationalism, labour→labour_organisation, mercantile→liberalism, theocratic→reaction, customary→reaction); normal `clamp(0.5*coercion/100 + SUPPRESSION_BONUS[regime], 0, 1)` for every other idea. `hide=1` for the incumbent idea, `1-0.5*suppression` for others.
+- **Mechanical fixes (both runs):** `RUPTURE_SCORE=0.50`, `RUPTURE_CHALLENGER=0.35`, rupture requires `challengerScore >= incumbentScore` (no 0.10 lead), with 24-month consolidation, crisis and sovereign-only; `RESTORATION_RATIO=0.8`; autonomy on a nationalist **capture or concession** in a dependent nation with metropole weakness or `doctrineScore(nationalist) >= 0.40`.
+- **Optional conversion** (second run only): on capture/concession/rupture, each ruling-bloc interest's presence in the new doctrine's idea becomes `clamp(max(presence,10)+10, 0, 100)`.
+
+Files: `run-material-tuned-cal-0.35-0.10-r0.50.json` (no conversion), `run-material-tuned-cal-conv-0.35-0.10-r0.50.json` (with conversion).
+
+### D.1 1804 idea anchor after calibration
+
+| measure                | calibrated (both runs) | spec/uncalibrated reference |
+| ---------------------- | ---------------------- | --------------------------- |
+| reaction adopted (≥50) | **314**                | 314                         |
+| reaction dominant      | **315**                | 319                         |
+| liberal adopted (≥50)  | **10**                 | 9                           |
+| liberal dominant       | **17**                 | 13                          |
+
+The incumbent-only suppression and the lower reaction weights move four dominant nations from reaction to liberal at t=0, but the adopted counts are nearly unchanged. The big move is over the century.
+
+### D.2 2004 outcome — both runs
+
+| metric                      | no conversion         | **with conversion (recommended)** |
+| --------------------------- | --------------------- | --------------------------------- |
+| captures                    | 99                    | 81                                |
+| concessions                 | 602                   | 130                               |
+| ruptures                    | **0**                 | **0**                             |
+| restorations                | 530 (151 fail)        | 34 (159 fail)                     |
+| autonomy grants             | 1                     | 1                                 |
+| doctrine mix                | R230 / M70 / L29 / C3 | **R231 / M65 / L33 / C2 / N1**    |
+| reaction mean               | **69.18**             | **69.32**                         |
+| reaction adopted / dominant | 233 / 233             | 233 / 233                         |
+| liberal adopted / dominant  | 80 / 99               | 77 / 98                           |
+| non-reaction by idea        | **99**                | **99**                            |
+| non-reaction by doctrine    | 102                   | 101                               |
+| max transitions / nation    | **32**                | **6**                             |
+| returns to a prior doctrine | 965                   | 53                                |
+| reversals <60 months        | 0                     | 0                                 |
+| NaN                         | 0                     | 0                                 |
+| overlay                     | 3.64 ms/tick          | 3.77 ms/tick                      |
+
+The calibration breaks the idea equilibrium: reaction mean falls from 86.60 (Part C) to **69.18/69.32**, reaction adopted from 321 to **233**, non-reaction by idea from 11 to **99**. The distribution is bimodal: reaction states still sit near 88–91, the liberal/mercantile bloc sits near 35–40; the mean is 69. In the no-conversion run the 99 non-reaction-idea nations are the 70 mercantile + 29 liberal governments (mercantile's incumbent idea is liberalism, so the state idea is liberal); in the conversion run they are 65 mercantile + 33 liberal + 1 nationalist.
+
+The conversion run is the keeper: it preserves the idea shift (69.32 vs 69.18) and removes the churn (max 6 vs 32; 53 vs 965 returns). The no-conversion run violates the spec's 6-transition soft band; the conversion run has **no nation above 6**.
+
+### D.3 Restoration
+
+| metric                                | no conversion | with conversion |
+| ------------------------------------- | ------------- | --------------- |
+| eligible windows                      | 1,347         | 859             |
+| skipped because `oldScore < 0.35`     | 666           | 666             |
+| attempts                              | 681           | 193             |
+| successes                             | 530 (77.8%)   | 34 (17.6%)      |
+| failures                              | 151           | 159             |
+| `oldStrength/newStrength` p50         | 0.818         | 0.775           |
+| org multiplier p50                    | 1.000         | 1.000           |
+| old score loses (oldScore < newScore) | 681/681       | 193/193         |
+| successes at ratio 0.8                | 530           | 34              |
+
+The ratio fix works: `RESTORATION_RATIO=0.8` produces 530 restoration successes without conversion and 34 with conversion. The old score is still below the current score in every attempt, and the org multiplier is neutral (p50 1.000), so the restoration is a pure score contest. The no-conversion success rate (77.8%) is above the spec's 10–50% band and drives the churn; the conversion's 17.6% is inside the band and stable.
+
+### D.4 Autonomy
+
+| metric                                   | no conversion | with conversion |
+| ---------------------------------------- | ------------- | --------------- |
+| nationalist captures                     | 0             | 0               |
+| nationalist concessions                  | 2             | 1               |
+| nations ever `nationalist score >= 0.40` | 15            | 17              |
+| nations ever nationalist lead >= 0.10    | 7             | 7               |
+| max nationalist score                    | 0.465         | 0.614           |
+| autonomy grants                          | **1**         | **1**           |
+
+The one grant is **Ligurian Republic** at tick 12: a mercantile→nationalist **concession**, `kind=client`, score 0.4565, metropole weakness true via the `doctrineScore(nationalist) >= 0.40` clause; autonomy granted. The capture-or-concession fix is what makes this fire. Nationalist still never wins a capture (0/0), so the grant is a concession-path event. The 0.40 gate is not the blocker; nationalist capture scarcity is.
+
+### D.5 Rupture
+
+| metric                                        | no conversion   | with conversion |
+| --------------------------------------------- | --------------- | --------------- |
+| candidates                                    | 13,956          | 26,397          |
+| incumbent score min                           | **0.5071**      | **0.5071**      |
+| incumbent p25 / p50                           | 0.6477 / 0.6633 | 0.6682 / 0.6808 |
+| candidates with `incumbent < 0.50`            | **0**           | **0**           |
+| candidates with challenger ≥ incumbent        | **1,931**       | **1,933**       |
+| candidates with crisis                        | 13,271 (95.1%)  | 25,611 (97.0%)  |
+| ready (incumbent <0.50 + challenger + crisis) | **0**           | **0**           |
+| ruptures fired                                | **0**           | **0**           |
+| 6C destinations                               | none            | none            |
+
+The mechanical lead fix is working — `RUPTURE_CHALLENGER=0.35` + challenger ≥ incumbent gives 1,931/1,933 eligible leads, and crisis is 95–97%. The remaining blocker is the **incumbent threshold**: the minimum incumbent score is 0.5071, and `RUPTURE_SCORE=0.50` misses it by **0.0071**. No incumbent is below 0.50, so `ready=0`. Raising the threshold to 0.55 (or 0.52 for a minimal tail) should produce the first ruptures; the 6C destinations would be the feasible set of the incumbent doctrine (mercantile → constitutional/absolutist, liberal → constitutional/military, reactionary → absolutist/military/theocratic).
+
+### D.6 Causal chains
+
+**1. France — incumbent suppression + weights.** France remains liberal all century. At 2004: liberal **0.659** (base 0.356 + presence 0.303), reaction **0.313**, mercantile 0.521 (no-conversion: 0.662 / 0.309). The liberal incumbent's idea is exempt from suppression, reaction is suppressed at the normal constitutional rate, and the liberal weight is 1.5 vs reaction 0.5 (reactionary weight also down to 1.2). In the Part C tuned run France was liberal 0.534 vs reaction 0.510; the calibration widens the gap to 0.662 vs 0.309. The state idea is non-reaction and France never transitions.
+
+**2. Bengal — suppression changes the challenger, margin keeps the government.** At 2004: mercantile **0.441**, liberal **0.483**, reaction **0.350**. In Part C (reaction exempt) Bengal was reaction 0.517 vs mercantile 0.441; the incumbent-only suppression cuts reaction to 0.350 and raises liberal to 0.483. The liberal challenger leads mercantile by only 0.041, below the 0.10 capture margin, so Bengal stays mercantile. This is the calibration working as intended: reaction is no longer the automatic challenger; the capital/official bloc's liberal conviction is now the runner-up, and the margin preserves the mercantile government.
+
+**3. Kingdom of Sicily — restoration ratio 0.8 in action.** Sicily: reaction→mercantile concession tick 16 (0.540), mercantile→liberal concession tick 217 (0.610), then restoration at tick 241: old mercantile score 0.562, `oldStrength=0.6715`, `newStrength=0.7827`; at ratio 1.0 the old order loses (0.6715 < 0.7827), at **0.8** it wins (0.6715 > 0.6262) and mercantile restores. A second restoration at tick 385 is a near-tie (0.6803 vs 0.8482×0.8=0.6786) and restores again. This is exactly the restoration mechanic firing, and it is also the source of the no-conversion churn (Sicily has 32 transitions without conversion, 6 with conversion).
+
+A fourth chain, for autonomy: **Ligurian Republic** concedes to nationalist at tick 12 (score 0.4565, client), the `doctrineScore(nationalist) >= 0.40` clause makes the metropole weak, and autonomy is granted. This is the one autonomy grant in both runs.
+
+### D.7 Verdict
+
+- **Idea axis:** the mean falls to **69.18/69.32**, well below the 80 target; reaction adopted falls to 233; non-reaction by idea rises to 99. **PASS on the idea axis.**
+- **Mechanical events:** restoration fires (530 / 34), autonomy fires (1), but **rupture is 0** in both runs. The mechanical fixes for rupture are working (`leadOK=1,931/1,933`, crisis 95–97%); only the `RUPTURE_SCORE=0.50` threshold is blocking (minimum incumbent 0.5071, a 0.0071 miss). This is **one missing event**, not a mechanism failure.
+- **Stability:** the no-conversion run is unstable (max 32 transitions/nation, 965 returns); the conversion run is stable (max 6, 53 returns) and keeps the idea gain. The conversion run is the recommended configuration.
+- **Next single lever:** raise `RUPTURE_SCORE` from 0.50 to **0.55** in the conversion configuration (0.52 is the minimal alternative). Keep the conversion, the calibrated weights/suppression, the tuned base and the other gate constants. The expected result is the first ruptures, with 6C destinations inside the incumbent doctrine's feasible set; if 0.55 over-fires, step back to 0.52.
+
+**SPIKE: TUNE** — the calibration breaks the idea equilibrium (mean 69.2, non-reaction idea 99) and fires restorations and autonomy, with a stable conversion variant; only the rupture threshold remains, and it is a single 0.05 constant step (0.50 → 0.55).
+
+---
+
+## Part E — final calibrated spike: conversion + `RUPTURE_SCORE=0.55`
+
+**Supersedes the Part D verdict.** One 2400-tick run, conversion variant, calibrated weights (reactionary 1.2; theocratic/customary 1.25), incumbent-only suppression, tuned material base, +10 post-capture conversion, floor 0.35, margin 0.10, hold 6, min tick 12, 24/120 cooldowns, consolidation 24, concession 0.30/0.05, `RUPTURE_CHALLENGER=0.35` with `challengerScore >= incumbentScore`, restoration ratio 0.8, autonomy on capture or concession. The only change from Part D is `RUPTURE_SCORE` 0.50 → **0.55**. File: `run-material-tuned-cal-conv-0.35-0.10-r0.55.json`.
+
+### E.1 Ruptures
+
+| metric                | value                        |
+| --------------------- | ---------------------------- |
+| ruptures              | **6**                        |
+| tick range            | **55–64** (1808–1809)        |
+| by incumbent doctrine | mercantile **6**             |
+| by 6C destination     | constitutional **6**         |
+| destination feasible  | **6/6 (`allFeasible=true`)** |
+| validator violations  | **0**                        |
+
+All six are mercantile incumbents with a liberal challenger, in a debt + contradiction crisis, with `incumbentScore < 0.55` and `challengerScore >= incumbentScore`:
+
+| tick | nation                | incumbent (mercantile) | challenger (liberal) | crisis               | destination    |
+| ---- | --------------------- | ---------------------- | -------------------- | -------------------- | -------------- |
+| 55   | Habsburg Monarchy     | 0.509478               | 0.509839             | debt + contradiction | constitutional |
+| 55   | Prussia               | 0.509686               | 0.509989             | debt + contradiction | constitutional |
+| 57   | Hesse-Kassel          | 0.509871               | 0.509877             | debt + contradiction | constitutional |
+| 60   | Denmark–Norway        | 0.509956               | 0.510043             | debt + contradiction | constitutional |
+| 62   | Sweden                | 0.510108               | 0.510412             | debt + contradiction | constitutional |
+| 64   | Electorate of Bavaria | 0.510246               | 0.510354             | debt + contradiction | constitutional |
+
+The challenger leads are tiny (0.000006–0.000361), so these are near-tie ruptures enabled by the `challengerScore >= incumbentScore` rule, not by a large opposition surge. The 6C destination is always in `FEASIBLE_REGIMES[mercantile] = [constitutional, absolutist]`. The validator checks kind (sovereign), prior capture/concession, 24-month consolidation, feasibility, cooldown and one-transition-per-tick: **0 violations**.
+
+**Persistence caveat:** all six ruptures are followed by restorations within the 24–60 window; the 2004 regime mix is unchanged from the seed (constitutional remains 9, not 15), and the run has 12 reversals <60 months. This is a rupture → counterrevolution cycle, not a durable institutional change. It satisfies the stated “at least one rupture” test; if durable regime change is required, the next lever is the post-rupture restoration window/ratio (or a rupture-specific restoration cooldown), not the rupture trigger.
+
+### E.2 2004 outcome
+
+| metric                      | value                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------- |
+| idea mean                   | **69.26**                                                                                     |
+| reaction adopted / dominant | **233 / 233**                                                                                 |
+| non-reaction by idea        | **99**                                                                                        |
+| non-reaction by doctrine    | **101**                                                                                       |
+| doctrine mix                | reactionary **231**, mercantile **65**, liberal **33**, customary **2**, nationalist **1**    |
+| regime mix                  | absolutist 99, communal 134, colonial 84, constitutional 9, plantation 2, theocratic 4 (seed) |
+| captures                    | **81**                                                                                        |
+| concessions                 | **130**                                                                                       |
+| restorations                | **40** (159 failed)                                                                           |
+| autonomy grants             | **1**                                                                                         |
+| max transitions / nation    | **6**                                                                                         |
+| returns to a prior doctrine | 65                                                                                            |
+| reversals <60 months        | **12**                                                                                        |
+| NaN                         | **0**                                                                                         |
+| overlay                     | **3.82 ms/tick**                                                                              |
+
+The idea mean is stable at **69.26** (Part D: 69.32), well below 80. The 99 non-reaction-idea nations are the 65 mercantile + 33 liberal + 1 nationalist governments. The reaction distribution remains bimodal: reaction states near 89–91, the liberal/mercantile bloc near 36–40; the mean is the block average, not a uniform decline.
+
+### E.3 Pass criteria
+
+| criterion                         | measured | pass     |
+| --------------------------------- | -------- | -------- |
+| idea mean <80                     | 69.26    | ✓        |
+| at least one rupture              | 6        | ✓        |
+| at least one restoration          | 40       | ✓        |
+| at least one autonomy grant       | 1        | ✓        |
+| max transitions ≤6                | 6        | ✓        |
+| 0 NaN                             | 0        | ✓        |
+| 0 cooldown/eligibility violations | 0        | ✓        |
+| **overall**                       |          | **PASS** |
+
+### E.4 Rupture/restoration chain
+
+**Habsburg Monarchy, tick 55.** Mercantile incumbent score 0.509478; liberal challenger 0.509839; debt above 2 and an antagonistic contradiction, legitimacy below the crisis thresholds; incumbent below the 0.55 rupture threshold and challenger at/above the incumbent. `pickRegime` chooses constitutional (feasible for mercantile; capital/officials top-2). The regime changes, organisation is recomputed, cooldown is 120 months, and the event is recorded. Within the restoration window the old mercantile order restores (the run has 40 restorations, 36 from mercantile), which is why the final regime mix is unchanged and the reversals counter is 12. This is the intended rupture/counterrevolution cycle firing end to end.
+
+### E.5 Verdict
+
+The final calibration meets every stated pass criterion: idea mean **69.26** (<80), **6 ruptures** (all feasible, 6C constitutional), **40 restorations**, **1 autonomy grant**, max **6** transitions/nation, 0 NaN, and 0 cooldown/eligibility/feasibility violations. The 6 ruptures are near-tie and all are later restored, so the 2004 regime mix is unchanged; this is a residual for the spec (durable rupture would need a post-rupture restoration brake), but it is not a trigger failure. No further base/weight/gate change is required for the pass criteria.
+
+**SPIKE: PASS**
