@@ -1,6 +1,6 @@
 # World Atlas — handoff
 
-**Date:** 2026-12-05 · **Repo:** `/home/henry/sheets` · **HEAD:** tag `spec-017-clean` · **Tree:** clean
+**Date:** 2026-12-07 · **Repo:** `/home/henry/sheets` · **HEAD:** `c621600` (after `spec-017-clean`) · **Tree:** clean
 **Next agent:** read this file + auto-loaded `AGENTS.md`; start with §0, then the detailed section you need.
 
 ## 0. Compressed handoff (one screen)
@@ -8,10 +8,11 @@
 - **What:** offline historical simulation, March 1804 → 2004; Imago/AuthaGraph-style map + UI shell; headless engine stages 1–3 complete.
 - **State:** specs 011–017 **CLEAN**. **240 engine tests + 17 Playwright tests**; `npm run verify` exit 0; `npm run qa:grid` G4/G2/G3/G5 PASS.
 - **Engine:** deterministic monthly tick for 333 entities: material → interests → contradictions → cabinets → outcomes → world (relations/diplomacy/trade/ideas/war/technology) → records. Pure ESM, no DOM/Node builtins, seeded RNG, 6 dp.
-- **017 (newest):** 4 ideas × 4 routes, per-interest presence, B-prime relative state shares, regime weights, 50 % adoption, reaction suppression exemption, condition reproduction; 8 technologies with absolute metals/dev/capacity/literacy gates; national question; save **v7** + `migrateV6`.
+- **017 (newest CLEAN):** 4 ideas × 4 routes, per-interest presence, B-prime relative state shares, regime weights, 50 % adoption, reaction suppression exemption, condition reproduction; 8 technologies with absolute metals/dev/capacity/literacy gates; national question; save **v7** + `migrateV6`.
+- **018 (spec PASS, not implemented):** 9 regimes / 7 doctrines; material-project score; Part C calibration (reaction weight 1.2/1.25, incumbent-only suppression, +10 conversion); **6/6 durable ruptures**; idea mean 69.43, reaction adopted 233, 99 non-reaction by idea; save v8 planned.
 - **Anchors:** v7 save **1,652,309 B @2004**; 100 ticks **8.95 s**, p95 **< 100 ms**, refresh max 141 ms; 1,965 trade pairs / 7,346 stored triples / 35 instruments / 8 technologies.
 - **2400 log:** reaction 86.8 % mean state share, liberal 6.6 %, nationalism 5.6 %, labour 1.0 %; 0 NaN, 0 debt violations. This is a **reactionary equilibrium** because regimes never change in 017.
-- **Next:** stage-4 player layer (wire `src/engine/` state/save/advance into the UI, player orders, save/load, v7 consumers) and **018 regime transitions**.
+- **Next:** **018 regime transitions** (spec attacked + calibrated spike PASS; implementation not started: Part A vocabulary/state/save v8/idea calibration, Part B transitions). Then **019 player layer**.
 - **Memory rule:** run one heavy process at a time, browser closed, `NODE_OPTIONS=--max-old-space-size=768`; save tests compare encoded bytes, not whole worlds. Full engine suite ≈ 22 min; `tick` ≈ 9.7 min, `world`/`dynamics` ≈ 3.7 min each.
 - **Residuals:** reactionary equilibrium; national question rare; technology industrial-only in practice; UI still uses the legacy extrapolation.
 
@@ -74,11 +75,11 @@
 - 3C stored access: 42/42 targeted tests; `representation_expand` raises labour/peasant/artisan votes 0.009855/0.004879/0.008560.
 - Duplicate `atWar`: `callUpAllies` guard `9f46c61`; `buildSides` dependent filter `ba0398e`; plain 2400-tick invariant run completes.
 
-## 3. Next action — stage 4 player layer and 018
+## 3. Next action — 018 implementation, then stage 4 player layer
 
-1. **Stage 4 player layer:** wire `src/engine/` state/save/advance into the UI. The app still uses the legacy extrapolation. Use `encodeV7`/`decodeV7`/`migrateV6`; add save/load UI, advance controls, player orders, bulletin/workbench integration.
-2. **018 regime transitions:** 017's 2400 log is a reactionary equilibrium because regimes never change. Liberal/nationalist/labour state capture, regime flips, and the national question's payoff belong in 018.
-3. **Optional calibration:** national question is rare (3 nations at t=0, 0 later); technology is industrial-only in practice (rail 28, steel 2 by 2004). Tune only with evidence.
+1. **018 regime transitions (spec PASS):** implement Part A (vocabulary, state, save v8, idea calibration) then Part B (transitions, counterrevolution, autonomy, capture event). The scratch overlay is 4.26 ms/tick; cache and skip ineligible nations to keep 100 ticks under 9 s. See `wiki/specs/018-regime-transitions.md` and `wiki/evidence/018-spike-REPORT.md`.
+2. **Stage 4 player layer (019):** wire `src/engine/` state/save/advance into the UI; save/load UI, advance controls, player orders, bulletin/workbench integration; 8C-full side-switch; independence/recognition.
+3. **Optional calibration:** national question is rare; technology is industrial-only in practice; `military`/`one_party` do not appear in the natural 018 run. Tune only with evidence.
 4. **Grid residuals:** nine zero-owned-land polities; Pitcairn raw-coverage exception; high-zoom pixelation; six legitimate top-row owner transitions.
 
 ## 4. Engine design reference (stage 3 complete)
@@ -148,6 +149,7 @@ npm run verify       # check + format + Playwright (PW_WORKERS=1) + build + smok
 - `wiki/specs/007…017` — borders, grid, workflow, engine stages; 017 is CLEAN.
 - `wiki/evidence/013-*`, `014-*`, `015-*`, `016-*` — attack/phase-close history.
 - `wiki/evidence/017-spike-REPORT.md` — B-prime anchors, 2400 equilibrium, 3C, save size.
+- `wiki/evidence/018-spec-attack-REPORT.md`, `wiki/evidence/018-spike-REPORT.md` — 018 attack (25 + 19 defects resolved) and calibrated spike PASS (idea mean 69.43, 6/6 durable ruptures).
 - `wiki/evidence/017-spec-attack-REPORT.md` — two rounds, 7 + 6 blockers, 15 + 16 non-blocking.
 - `wiki/evidence/017-phase-close-REPORT.md` — G1–G15, final run, memory incident, residuals.
 - `wiki/evidence/INDEX.md` — spec↔evidence mapping.
@@ -164,4 +166,4 @@ npm run verify       # check + format + Playwright (PW_WORKERS=1) + build + smok
 
 ## 11. One-paragraph handoff
 
-Spec 017 is CLEAN at tag `spec-017-clean`: 240/240 engine tests, 17/17 Playwright, `verify` and `qa:grid` green, v7 save 1.61 MB @2004, 100 ticks 8.95 s with p95 under 100 ms. The engine is headless and stage 3 is complete; the next work is the stage-4 player layer (UI wiring, save/advance, player orders, v7 consumers) and 018 regime transitions. Run heavy tests one at a time with the browser closed and a 768 MB Node heap; save tests must compare bytes, not whole worlds.
+Spec 017 is CLEAN at tag `spec-017-clean`: 240/240 engine tests, 17/17 Playwright, `verify` and `qa:grid` green, v7 save 1.61 MB @2004, 100 ticks 8.95 s with p95 under 100 ms. **018 regime transitions is spec-PASS but not implemented:** 9 regimes / 7 doctrines, material-project score, Part C calibration, idea mean 69.43, 233 reaction adopted, 99 non-reaction by idea, 6/6 durable ruptures; the scratch overlay is 4.26 ms/tick, so cache/skip before the 9 s gate. Next: 018 Part A then Part B, then the **019 player layer** (UI wiring, save/advance, player orders, 8C-full side-switch). Run heavy tests one at a time with the browser closed and a 768 MB Node heap; save tests must compare bytes, not whole worlds.

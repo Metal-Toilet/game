@@ -25,10 +25,24 @@ The Imago (AuthaGraph-style) block **tiles the full plane via a 180°-rotated Au
 
 Analytical values (development, literacy, capacity, legitimacy, archetype) outside the 24 curated profiles come from deterministic **region priors**, keyed by region and political kind and jittered ±3 by the name hash. This replaces the old name-hash noise that let neighbouring polities differ by 38 development points.
 
+## New device
+
+The lockfile, `src/world-data.js` and the published root `index.html` are all committed, so a fresh clone needs only:
+
+```bash
+git clone <remote-url> sheets
+cd sheets
+npm ci
+npx playwright install chromium
+npm run dev
+```
+
+`npm ci` is the reproducible install; `npm install` also works. Chromium is required for map regeneration and the browser tests.
+
 ## Quick commands
 
 ```bash
-npm install
+npm ci
 npx playwright install chromium  # Chromium prerequisite: grid raster + browser tests
 npm run dev          # hot-reload development server on http://127.0.0.1:4173
 npm run debug        # development server with the debug console open
@@ -41,7 +55,7 @@ npm run test:map     # map suite only (4 tests)
 npm run test:shell   # shell suite only (8 tests)
 npm run test:state   # state suite only (3 tests)
 npm run test:grid    # grid suite only (2 tests)
-npm run test:engine  # engine suite only (159 node:test gates; ~9 min)
+npm run test:engine  # engine suite only (240 node:test gates; ~22 min)
 npm run test:fresh   # browser tests against a freshly started dev server
 npm run test:offline # rebuild and validate the published single-file build
 npm run qa -- <config.json>  # built-artifact QA harness (add --reuse for HTTP)
@@ -64,7 +78,7 @@ Work in two speeds so routine fixes stay cheap and the phase gate stays strict.
 
 **Phase close** (once per spec, after the loop is clean):
 
-1. `npm run test:engine` — 159 deterministic engine gates.
+1. `npm run test:engine` — 240 deterministic engine gates.
 2. `npm run verify` — it already ends in build + publish.
 3. One built-artifact QA run: `npm run qa:grid` (writes screenshots and JSON/Markdown to `/tmp/opencode/qa/grid/`).
 4. Assert the build log contains `unmatched modern country names: none`.
