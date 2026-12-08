@@ -529,3 +529,83 @@ The idea mean is stable at **69.26** (Part D: 69.32), well below 80. The 99 non-
 The final calibration meets every stated pass criterion: idea mean **69.26** (<80), **6 ruptures** (all feasible, 6C constitutional), **40 restorations**, **1 autonomy grant**, max **6** transitions/nation, 0 NaN, and 0 cooldown/eligibility/feasibility violations. The 6 ruptures are near-tie and all are later restored, so the 2004 regime mix is unchanged; this is a residual for the spec (durable rupture would need a post-rupture restoration brake), but it is not a trigger failure. No further base/weight/gate change is required for the pass criteria.
 
 **SPIKE: PASS**
+
+---
+
+## Part F — durable-rupture tune: rupture-specific restoration ratio 1.0
+
+**Supersedes the Part E verdict.** One 2400-tick run, Part E configuration exactly (conversion, calibrated weights 1.2/1.25, incumbent-only suppression, tuned material base, +10 conversion, floor 0.35, margin 0.10, hold 6, min tick 12, 24/120 cooldowns, consolidation 24, concession 0.30/0.05, `RUPTURE_SCORE=0.55`, `RUPTURE_CHALLENGER=0.35` with challenger ≥ incumbent, autonomy on capture/concession). **Only change:** transitions whose cause is `rupture` use `RUPTURE_RESTORATION_RATIO=1.0`; captures and concessions keep 0.8. File: `run-material-tuned-cal-conv-0.35-0.10-r0.55-rr1.0.json`.
+
+### F.1 Ruptures and durability
+
+| metric                | value                 |
+| --------------------- | --------------------- |
+| ruptures              | **6**                 |
+| tick range            | **55–64** (1808–1809) |
+| by incumbent doctrine | mercantile **6**      |
+| 6C destination        | constitutional **6**  |
+| destination feasible  | **6/6**               |
+| survive 60 months     | **6/6**               |
+| survive to 2004       | **6/6**               |
+| restored              | **0**                 |
+
+| tick | nation                | incumbent (mercantile) | challenger (liberal) | oldStrength | newStrength | ratio    | durable 60 / 2004 |
+| ---- | --------------------- | ---------------------- | -------------------- | ----------- | ----------- | -------- | ----------------- |
+| 55   | Habsburg Monarchy     | 0.509478               | 0.509839             | 0.691252    | 0.691252    | 1.000000 | yes / yes         |
+| 55   | Prussia               | 0.509686               | 0.509989             | 0.690868    | 0.690868    | 1.000000 | yes / yes         |
+| 57   | Hesse-Kassel          | 0.509871               | 0.509877             | 0.691309    | 0.691309    | 1.000000 | yes / yes         |
+| 60   | Denmark–Norway        | 0.509956               | 0.510043             | 0.691354    | 0.691354    | 1.000000 | yes / yes         |
+| 62   | Sweden                | 0.510108               | 0.510412             | 0.688484    | 0.688484    | 1.000000 | yes / yes         |
+| 64   | Electorate of Bavaria | 0.510246               | 0.510354             | 0.687714    | 0.687714    | 1.000000 | yes / yes         |
+
+The six rupture restorations are **exact ties**: `oldStrength == newStrength` (ratio 1.000000) for every one, because a rupture changes the regime but not the doctrine, so both sides have the same score and the same organisation. At `RESTORATION_RATIO=0.8` the strict `>` succeeds and all six restore (Part E); at the rupture-specific **1.0** the strict `>` fails and all six survive. The later restorations recorded for these nations (ticks 1192–1454) restore to the _same_ constitutional regime and do not undo the rupture; `durable2004=6/6`.
+
+### F.2 2004 outcome
+
+| metric                      | value                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| idea mean                   | **69.43**                                                                                       |
+| reaction adopted / dominant | **233 / 233**                                                                                   |
+| non-reaction by idea        | **99**                                                                                          |
+| non-reaction by doctrine    | **101**                                                                                         |
+| doctrine mix                | reactionary **231**, mercantile **65**, liberal **33**, customary **2**, nationalist **1**      |
+| regime mix                  | absolutist **93**, communal 134, colonial 84, **constitutional 15**, plantation 2, theocratic 4 |
+| captures                    | **93**                                                                                          |
+| concessions                 | **118**                                                                                         |
+| restorations                | **34** (165 failed)                                                                             |
+| autonomy grants             | **1**                                                                                           |
+| max transitions / nation    | **6**                                                                                           |
+| returns to a prior doctrine | 59                                                                                              |
+| reversals <60 months        | **6**                                                                                           |
+| NaN                         | **0**                                                                                           |
+| validator violations        | **0**                                                                                           |
+| overlay                     | **4.26 ms/tick**                                                                                |
+
+The 6 durable ruptures move six absolutist states to constitutional: absolutist 99 → **93**, constitutional 9 → **15**. No restored rupture appears in the 2004 mix; `restoredRegimes` is empty. The six rupture nations remain mercantile in doctrine, now under constitutional institutions.
+
+The 34 restorations are captures/concessions at ratio 0.8; the six rupture attempts at ratio 1.0 are excluded from that count (they fail by the exact tie). The `successAtRatio 0.8 = 40` counterfactual includes the six; actual restorations are 34. This is the audit trail for the brake.
+
+### F.3 6C destinations and the absence of military/one_party
+
+All six durable ruptures chose **constitutional**. `FEASIBLE_REGIMES[mercantile] = [constitutional, absolutist]`; the capital/officials bloc is top-2, so rule 5 selects constitutional. No `military` state appears because the military destination requires military top-2 and (legitimacy < 35 or coercion ≥ 60), which none of the six met; no `one_party` appears because it requires labour/artisans/peasantry top-2, incumbent score ≥ 0.50 and ruling-bloc organisation ≥ 25, which none met. The 2004 regime mix has **no military and no one_party** states.
+
+### F.4 Pass criteria
+
+| criterion                                     | measured | pass     |
+| --------------------------------------------- | -------- | -------- |
+| idea mean <80                                 | 69.43    | ✓        |
+| at least one rupture                          | 6        | ✓        |
+| at least one rupture survives 60 months       | 6/6      | ✓        |
+| rupture survives to 2004 (ideal)              | 6/6      | ✓        |
+| at least one restoration                      | 34       | ✓        |
+| at least one autonomy grant                   | 1        | ✓        |
+| max transitions ≤6                            | 6        | ✓        |
+| 0 NaN                                         | 0        | ✓        |
+| 0 cooldown/eligibility/feasibility violations | 0        | ✓        |
+| **overall**                                   |          | **PASS** |
+
+### F.5 Verdict
+
+The rupture-specific restoration ratio 1.0 is the exact, minimal brake: it turns all six rupture restorations from wins at 0.8 into exact ties, so the strict contest fails and all six ruptures survive 60 months and to 2004. The idea mean remains 69.43 (<80), max transitions 6, no NaN, no violations, and the 2004 regime mix gains six constitutional states (absolutist 93, constitutional 15) with no military/one_party. The tune is durable and stable.
+
+**SPIKE: PASS**
